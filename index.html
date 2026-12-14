@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#09060d;--panel:#18111e;--panel2:#24192d;--line:#463257;--fg:#f3ecf1;--muted:#ad9bb8;
-  --soul:#63ffb0;--magic:#8b6cf0;--gold:#ffd059;--danger:#ff4d6d;
+  --soul:#63ffb0;--magic:#8b6cf0;--gold:#ffd059;--danger:#ff4d6d;--barrier:#38bdf8;
   --display:'Grenze Gotisch',Georgia,serif;
   color-scheme:dark;
 }
@@ -38,17 +38,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .btn-soul{border-color:var(--soul);color:#d7ffea}
 .btn-gold{border-color:var(--gold);color:#ffefb8}
 
-#bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+#bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:none}
 .bar-wrap{
   position:relative;height:20px;background:var(--panel);border:1.5px solid var(--line);
   border-radius:8px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);
 }
 .bar-fill{height:100%;transition:width .1s linear}
 #hpFill{background:linear-gradient(90deg,#a82039,#ff4d6d);width:100%}
+#shFill{background:linear-gradient(90deg,#0284c7,#38bdf8);width:0%}
 #enFill{background:linear-gradient(90deg,#5b38c2,#9b7aff);width:100%}
 .bar-txt{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:11.5px;font-weight:800;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;
+  font-size:11px;font-weight:800;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;
 }
 
 #viewport{
@@ -113,16 +114,17 @@ canvas{display:block;width:100%;height:100%}
 
 #spellRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .sp-card{
-  position:relative;height:60px;border-radius:10px;padding:4px;overflow:hidden;
+  position:relative;height:62px;border-radius:10px;padding:4px;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   background:linear-gradient(180deg,#261a32,#150e1c);border:2px solid #4e3861;
 }
 .sp-card.sel{border-color:var(--soul);box-shadow:0 0 14px rgba(99,255,176,.5);background:#18302c}
+.sp-card.active-bar{border-color:var(--barrier);box-shadow:0 0 14px rgba(56,189,248,.65);background:#0f293d}
 .sp-card.cd{opacity:.5}
 .sp-cost{position:absolute;top:4px;right:5px;font-size:10px;color:#cbb9ff;font-weight:800}
 .sp-key{position:absolute;top:4px;left:5px;font-size:9.5px;color:var(--muted)}
 .sp-name{font-size:11px;font-weight:800;text-align:center;line-height:1.1}
-.sp-cd{font-size:10px;color:var(--soul);font-weight:700}
+.sp-cd{font-size:9.5px;color:var(--soul);font-weight:700}
 
 .cd-sweep{
   position:absolute;inset:0;pointer-events:none;opacity:0;
@@ -172,7 +174,7 @@ canvas{display:block;width:100%;height:100%}
 .evo-skill{color:var(--soul);font-weight:700;font-size:11px}
 
 @media (orientation:landscape) and (min-width:860px){
-  #app{display:grid;grid-template-columns:320px 1fr;grid-template-rows:auto auto 1fr}
+  #app{display:grid;grid-template-columns:335px 1fr;grid-template-rows:auto auto 1fr}
   header{grid-column:1;grid-row:1}
   #bars{grid-column:1;grid-row:2;grid-template-columns:1fr}
   #dock{grid-column:1;grid-row:3;justify-content:space-between}
@@ -202,6 +204,7 @@ canvas{display:block;width:100%;height:100%}
 
   <div id="bars">
     <div class="bar-wrap"><div class="bar-fill" id="hpFill"></div><div class="bar-txt" id="hpTxt">HP 165 / 165</div></div>
+    <div class="bar-wrap"><div class="bar-fill" id="shFill"></div><div class="bar-txt" id="shTxt">Barrier: Off</div></div>
     <div class="bar-wrap"><div class="bar-fill" id="enFill"></div><div class="bar-txt" id="enTxt">Energy 10 / 10</div></div>
   </div>
 
@@ -209,7 +212,7 @@ canvas{display:block;width:100%;height:100%}
     <canvas id="c"></canvas>
     <div id="roomTag">Entry Chamber</div>
     <div id="objBanner">Objective: Advance Through Rooms to Boss Gate</div>
-    <div id="toast">Right-Click to Move · Command Tanks, Archers & Mages · Click Boss Door to Raid</div>
+    <div id="toast">Right-Click: Move · [1] Abyss Barrier · [2] Dark Blue Fire · [3] Soul Hand · [4] Shadow Step</div>
     <div id="ctrlHint">Right-Click: Move · Left-Click: Cast / Open Gate · Q–Y: Summon · 1–4: Spells</div>
   </div>
 
@@ -362,20 +365,23 @@ const CFG = {
   sightRadius: 7.5,
   heroBaseHp: 165, heroHpPerFloor: 9, heroSpeed: 122,
   boltRange: 145, boltCd: 0.75, boltDmg: 16,
-  energyMax: 10, energyRegen: 1.2, armyMaxBase: 9,
+  energyMax: 10, energyRegen: 1.35, armyMaxBase: 9,
+  summonDetectRange: 255, // Range at which summons independently charge enemies
+  summonLeashRange: 315,  // Max wander distance before returning to Necromancer
+  heroPeelRange: 98,      // If any monster gets within 98px of hero, summons abandon fights to protect hero
   summons: {
-    bone:   { name:'Bone Infantry',  role:'Melee',  key:'Q', cost:3, energy:2, hp:100, dmg:19, cd:0.65, range:24,  sp:82,  summonCd:1.1, shape:'skel',   space:1, evoCost:12, skill:'Cleave Arc (Hits nearby foes)' },
-    beast:  { name:'Shadow Wolf',    role:'Flank',  key:'W', cost:4, energy:2, hp:90,  dmg:23, cd:0.46, range:22,  sp:116, summonCd:1.2, shape:'hound',  space:1, evoCost:15, skill:'Hunter Rush (+25% Crit)' },
-    knight: { name:'Dread Knight',   role:'Tank',   key:'E', cost:6, energy:4, hp:245, dmg:28, cd:0.85, range:25,  sp:66,  summonCd:2.0, shape:'heavy',  space:2, evoCost:20, skill:'Shield Taunt (Draws enemy aggro)' },
-    archer: { name:'Skeletal Archer',role:'Ranged', key:'R', cost:5, energy:3, hp:82,  dmg:24, cd:0.78, range:165, sp:78,  summonCd:1.5, shape:'archer', space:1, evoCost:18, skill:'Longbow Volley (165px range)' },
-    mage:   { name:'Void Caster',    role:'Mage',   key:'T', cost:6, energy:4, hp:88,  dmg:32, cd:0.95, range:150, sp:74,  summonCd:1.8, shape:'mage',   space:2, evoCost:22, skill:'Abyss Bolt (Splash magic)' },
-    priest: { name:'Abyssal Priest', role:'Healer', key:'Y', cost:6, energy:4, hp:95,  dmg:14, cd:1.4,  range:135, sp:76,  summonCd:2.2, shape:'priest', space:2, evoCost:22, skill:'Soul Mend (Heals Hero & Army)' }
+    bone:   { name:'Bone Infantry',  role:'Melee',  key:'Q', cost:3, energy:2, hp:100, dmg:19, cd:0.65, range:24,  sp:84,  summonCd:1.1, shape:'skel',   space:1, evoCost:12, skill:'Cleave Arc (Hits nearby foes)' },
+    beast:  { name:'Shadow Wolf',    role:'Flank',  key:'W', cost:4, energy:2, hp:90,  dmg:23, cd:0.46, range:22,  sp:118, summonCd:1.2, shape:'hound',  space:1, evoCost:15, skill:'Hunter Rush (+25% Crit)' },
+    knight: { name:'Dread Knight',   role:'Tank',   key:'E', cost:6, energy:4, hp:245, dmg:28, cd:0.85, range:25,  sp:68,  summonCd:2.0, shape:'heavy',  space:2, evoCost:20, skill:'Shield Vanguard (Frontline Tank)' },
+    archer: { name:'Skeletal Archer',role:'Ranged', key:'R', cost:5, energy:3, hp:82,  dmg:24, cd:0.78, range:165, sp:80,  summonCd:1.5, shape:'archer', space:1, evoCost:18, skill:'Longbow Volley (165px range)' },
+    mage:   { name:'Void Caster',    role:'Mage',   key:'T', cost:6, energy:4, hp:88,  dmg:32, cd:0.95, range:150, sp:76,  summonCd:1.8, shape:'mage',   space:2, evoCost:22, skill:'Abyss Bolt (Splash magic)' },
+    priest: { name:'Abyssal Priest', role:'Healer', key:'Y', cost:6, energy:4, hp:95,  dmg:14, cd:1.4,  range:135, sp:78,  summonCd:2.2, shape:'priest', space:2, evoCost:22, skill:'Soul Mend (Heals Hero & Army)' }
   },
   spells: {
-    wall:  { name:'Bone Wall',    key:'1', cost:4, cd:5.0, r:48, c1:'#e8e4d8', c2:'#7ef9ff', shape:'rect' },
-    curse: { name:'Abyss Curse',  key:'2', cost:5, cd:6.5, r:68, c1:'#a855f7', c2:'#f43f5e', shape:'hexagram' },
-    boom:  { name:'Corpse Blast', key:'3', cost:5, cd:7.0, r:70, c1:'#63ffb0', c2:'#bef264', shape:'star8' },
-    step:  { name:'Shadow Step',  key:'4', cost:3, cd:4.5, r:38, c1:'#68b5ff', c2:'#63ffb0', shape:'diamond' }
+    barrier: { name:'Abyss Barrier',  key:'1', cost:3, cd:7.5, castRange:0,   r:40, c1:'#38bdf8', c2:'#93c5fd', shape:'hexagram', instant:true },
+    bluefire:{ name:'Dark Blue Fire', key:'2', cost:4, cd:4.2, castRange:225, r:44, c1:'#1d4ed8', c2:'#38bdf8', shape:'star8',    instant:false },
+    soulhand:{ name:'Soul Hand',      key:'3', cost:5, cd:6.5, castRange:195, r:56, c1:'#63ffb0', c2:'#a855f7', shape:'rect',     instant:false },
+    step:    { name:'Shadow Step',    key:'4', cost:3, cd:4.5, castRange:190, r:36, c1:'#68b5ff', c2:'#63ffb0', shape:'diamond',  instant:false }
   }
 };
 
@@ -388,11 +394,11 @@ let save = {
   evo: { bone:0, beast:0, knight:0, archer:0, mage:0, priest:0 }
 };
 try {
-  const raw = JSON.parse(localStorage.getItem('ddc_tower_v2') || 'null');
+  const raw = JSON.parse(localStorage.getItem('ddc_tower_v3') || 'null');
   if(raw && raw.evo) save = Object.assign(save, raw);
 } catch(e){}
 function persist(){
-  try { localStorage.setItem('ddc_tower_v2', JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem('ddc_tower_v3', JSON.stringify(save)); } catch(e){}
 }
 
 function mulberry32(seed){
@@ -427,6 +433,9 @@ function sfx(k){
   if(k==='arrow')  tone('triangle',680,310,0.08,0.035);
   if(k==='hit')    tone('sawtooth',220,90,0.08,0.05);
   if(k==='spell')  tone('sine',280,880,0.28,0.085);
+  if(k==='fire')   tone('sawtooth',190,520,0.34,0.095);
+  if(k==='slam')   tone('sawtooth',115,36,0.42,0.14);
+  if(k==='shield') tone('sine',440,660,0.25,0.08);
   if(k==='summon') tone('sine',130,520,0.32,0.095);
   if(k==='rally')  tone('sawtooth',160,340,0.35,0.09);
   if(k==='door')   tone('sawtooth',95,42,0.55,0.14);
@@ -445,7 +454,6 @@ function getWorld(floorNum){
 function buildFloor(floorNum){
   const world = getWorld(floorNum);
   const rng = mulberry32(floorNum * 9187 + 1337);
-  // Map scales in size and room count with floor depth
   const roomCount = Math.min(8, 4 + Math.floor(floorNum / 14));
   const W = 48;
   const H = 26 + roomCount * 15;
@@ -463,7 +471,6 @@ function buildFloor(floorNum){
     }
   };
 
-  // Carve winding 3-tile-wide tunnels with dogleg bends
   const carveTunnel = (x1, y1, x2, y2) => {
     const midY = Math.floor((y1 + y2) / 2);
     let cx = x1, cy = y1;
@@ -472,7 +479,6 @@ function buildFloor(floorNum){
     while(cy !== y2){ carveRect(cx-1, cy-1, 3, 3); cy += Math.sign(y2 - cy); }
   };
 
-  // Generate main ascending spine of chambers from bottom (Entry) to top (Boss Sanctum)
   for(let i=0; i<roomCount; i++){
     const isEntry = i === 0;
     const isBoss = i === roomCount - 1;
@@ -498,7 +504,6 @@ function buildFloor(floorNum){
       carveTunnel(prev.cx, prev.cy, roomObj.cx, roomObj.cy);
     }
 
-    // Add optional branching side-crypts connected by narrow tunnels on mid-rooms
     if(!isEntry && !isBoss && rng() < 0.65){
       const sideLeft = roomObj.cx > 24;
       const sx = sideLeft ? Math.max(4, roomObj.x - 10) : Math.min(W - 11, roomObj.x + roomObj.w + 4);
@@ -512,7 +517,6 @@ function buildFloor(floorNum){
     }
   }
 
-  // Build 2.5D top-down walls (2 = south-facing wall face, 3 = raised outer stone parapet)
   for(let y=1; y<H-1; y++){
     for(let x=1; x<W-1; x++){
       if(grid[y][x] === 0){
@@ -561,7 +565,6 @@ function buildFloor(floorNum){
     }
   }
 
-  // Spawn Structured Tactical Monster Squads per Room (Tanks in front, Ranged/Mages in back, Commander leading)
   const scale = 1 + (floorNum - 1) * 0.22;
   const enemies = [];
   let squadCounter = 1;
@@ -585,10 +588,18 @@ function buildFloor(floorNum){
       y: (ty+0.5)*CFG.tile,
       homeX: (tx+0.5)*CFG.tile,
       homeY: (ty+0.5)*CFG.tile,
+      facingDir: 1,
       cd: 0.4 + rng()*0.4,
       cmdCd: 4.5,
       rallied: 0,
-      atkAnim: 0, flash: 0, bob: rng()*6.28, curse: 0, slow: 0
+      windup: 0,
+      lunge: 0,
+      lungeAng: 0,
+      stun: 0,
+      flash: 0,
+      bob: rng()*6.28,
+      curse: 0,
+      slow: 0
     });
   };
 
@@ -601,25 +612,15 @@ function buildFloor(floorNum){
     const mageDef  = world.mobs[3];
     const cmdDef   = world.mobs[4];
 
-    // Frontline Tanks
     spawnFoe(tankDef, rm.cx - 2, rm.cy + 2, sqId);
     if(floorNum >= 3 || rm.type === 'fight') spawnFoe(tankDef, rm.cx + 2, rm.cy + 2, sqId);
-
-    // Striker Flankers
     spawnFoe(melDef, rm.cx - 3, rm.cy, sqId);
     if(floorNum >= 2) spawnFoe(melDef, rm.cx + 3, rm.cy, sqId);
-
-    // Backline Archers & Mages
     spawnFoe(rngDef, rm.cx - 2, rm.cy - 2, sqId);
     if(floorNum >= 4) spawnFoe(mageDef, rm.cx + 2, rm.cy - 2, sqId);
-
-    // Squad Commander in fight chambers
-    if(rm.type === 'fight'){
-      spawnFoe(cmdDef, rm.cx, rm.cy - 1, sqId);
-    }
+    if(rm.type === 'fight') spawnFoe(cmdDef, rm.cx, rm.cy - 1, sqId);
   }
 
-  // Boss Sanctum & Sealed Boss Gate
   const bossRoom = rooms.find(r => r.type === 'boss');
   const bossSq = 999;
   spawnFoe({ name:world.boss, role:'boss', shape:world.bShape, gear:'spikes', col:world.bCol, hp:125, dmg:16, sp:38, range:28 }, bossRoom.cx, bossRoom.cy - 2, bossSq, true, world.boss);
@@ -642,7 +643,8 @@ function buildFloor(floorNum){
       hp: maxHp, maxHp,
       facing: -Math.PI/2,
       path: [], targetMarker: null,
-      boltCd: 0, stepT: 0, bob: 0
+      boltCd: 0, stepT: 0, bob: 0,
+      barrierHp: 0, barrierMax: 0
     },
     bossDoor: {
       x: (bossRoom.cx+0.5)*CFG.tile,
@@ -656,21 +658,21 @@ function buildFloor(floorNum){
     armyHold: null,
     focusTarget: null,
     selectedSpell: null,
-    spellCds: { wall:0, curse:0, boom:0, step:0 },
+    spellCds: { barrier:0, bluefire:0, soulhand:0, step:0 },
     summonCds: { bone:0, beast:0, knight:0, archer:0, mage:0, priest:0 },
     energy: CFG.energyMax,
     runSouls: 18 + Math.floor(floorNum * 0.6),
     shots: [],
+    soulHands: [],
     circles: [],
     particles: [],
     floats: [],
-    walls: [],
     corpses: [],
     cam: {
       x: (entryRoom.cx+0.5)*CFG.tile,
       y: (entryRoom.cy+0.5)*CFG.tile,
       zoom: defaultZoom,
-      pitch: 0.72 // Over-the-shoulder 2.5D vertical perspective compression
+      pitch: 0.72
     },
     mouseScreen: { x: -100, y: -100, inside: false },
     mouseWorld: { x: (entryRoom.cx+0.5)*CFG.tile, y: (entryRoom.cy+0.5)*CFG.tile },
@@ -699,9 +701,6 @@ function isWalkable(tx, ty){
     const doorTy = Math.floor(state.bossDoor.y / CFG.tile);
     const doorTx = Math.floor(state.bossDoor.x / CFG.tile);
     if(ty <= doorTy && Math.abs(tx - doorTx) <= 3) return false;
-  }
-  for(const w of state.walls){
-    if(Math.hypot((tx+0.5)*CFG.tile - w.x, (ty+0.5)*CFG.tile - w.y) < 22) return false;
   }
   return true;
 }
@@ -760,7 +759,7 @@ function findPath(sx, sy, gx, gy){
 }
 
 /* ============================================================================
-   BOSS DOOR, SUMMONING, SPELLS & COMBAT
+   DAMAGE, BARRIER ABSORPTION, FORWARD SUMMONING & SCALING SPELLS
    ============================================================================ */
 function toast(msg){
   const el = $('toast');
@@ -773,7 +772,32 @@ function toast(msg){
 function spawnParticles(x, y, col, count=10, spd=65){
   for(let i=0;i<count;i++){
     const a = Math.random()*6.283, v = (0.3 + Math.random()*0.7)*spd;
-    state.particles.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:2+Math.random()*2.2, t:0.5, maxT:0.5, col});
+    state.particles.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:2+Math.random()*2.4, t:0.52, maxT:0.52, col});
+  }
+}
+
+function damageHero(amt){
+  const h = state.hero;
+  if(h.barrierHp > 0){
+    const absorbed = Math.min(h.barrierHp, amt);
+    h.barrierHp -= absorbed;
+    const rem = amt - absorbed;
+    spawnParticles(h.x, h.y - 10, '#38bdf8', 8, 55);
+    state.floats.push({x:h.x, y:h.y-28, txt:`-${absorbed} SHIELD`, col:'#38bdf8', t:0.8});
+    if(h.barrierHp <= 0){
+      h.barrierHp = 0;
+      state.spellCds.barrier = CFG.spells.barrier.cd;
+      sfx('death');
+      spawnParticles(h.x, h.y - 10, '#38bdf8', 22, 95);
+      toast('Abyss Barrier shattered! Entering cooldown.');
+    }
+    if(rem > 0){
+      h.hp = Math.max(0, h.hp - rem);
+      state.floats.push({x:h.x, y:h.y-18, txt:`-${rem}`, col:'#ff4d6d', t:0.8});
+    }
+  } else {
+    h.hp = Math.max(0, h.hp - amt);
+    state.floats.push({x:h.x, y:h.y-20, txt:`-${amt}`, col:'#ff4d6d', t:0.8});
   }
 }
 
@@ -796,6 +820,7 @@ function tryOpenBossDoor(){
   return true;
 }
 
+// Forward-formation summoning well clear of the Necromancer
 function summonUnit(k){
   const def = CFG.summons[k];
   if(!def) return;
@@ -810,11 +835,33 @@ function summonUnit(k){
   state.summonCds[k] = def.summonCd;
   sfx('summon');
 
+  const h = state.hero;
   const rankIdx = save.evo[k] || 0;
   const rank = RANKS[rankIdx];
-  const ang = Math.random()*6.283;
-  const sx = state.hero.x + Math.cos(ang)*26;
-  const sy = state.hero.y + Math.sin(ang)*26;
+
+  // Aim forward toward mouse cursor (if inside canvas) or hero's facing direction
+  const baseAng = state.mouseScreen.inside
+    ? Math.atan2(state.mouseWorld.y - h.y, state.mouseWorld.x - h.x)
+    : h.facing;
+
+  // Vanguard Tanks spawn further forward (66px); others spread cleanly at 48–62px
+  const forwardDist = def.role === 'Tank' ? 66 : (def.role === 'Ranged' || def.role === 'Mage' || def.role === 'Healer' ? 46 : 56);
+  const spread = (Math.random() - 0.5) * 1.15;
+  let sx = h.x + Math.cos(baseAng + spread) * forwardDist;
+  let sy = h.y + Math.sin(baseAng + spread) * forwardDist;
+
+  // Find valid walkable tile near the forward spawn point so units never spawn in walls or on hero
+  if(!isWalkable(Math.floor(sx/CFG.tile), Math.floor(sy/CFG.tile))){
+    let placed = false;
+    for(let a=0; a<6.28; a+=0.52){
+      const tx = h.x + Math.cos(baseAng + a) * 48;
+      const ty = h.y + Math.sin(baseAng + a) * 48;
+      if(isWalkable(Math.floor(tx/CFG.tile), Math.floor(ty/CFG.tile))){
+        sx = tx; sy = ty; placed = true; break;
+      }
+    }
+    if(!placed){ sx = h.x + Math.cos(h.facing)*36; sy = h.y + Math.sin(h.facing)*36; }
+  }
 
   state.circles.push({x:sx, y:sy, r:26, shape:'star8', c1:rank.col, c2:'#8b6cf0', t:0.65, maxT:0.65, rot:0});
   spawnParticles(sx, sy, rank.col, 14, 55);
@@ -828,6 +875,53 @@ function summonUnit(k){
     swing:0, swingAng:0, bob:Math.random()*6.28
   });
   toast(`Arise, ${rank.name} ${def.name}!`);
+}
+
+function activateBarrier(){
+  const h = state.hero;
+  const sp = CFG.spells.barrier;
+  if(h.barrierHp > 0){
+    // Manual toggle off
+    h.barrierHp = 0;
+    state.spellCds.barrier = sp.cd;
+    toast('Abyss Barrier dismissed (Cooldown started)');
+    return;
+  }
+  if(state.spellCds.barrier > 0){
+    toast(`Abyss Barrier recharging (${state.spellCds.barrier.toFixed(1)}s)`);
+    return;
+  }
+  if(state.energy < sp.cost){
+    toast(`Need ${sp.cost} Energy to raise Abyss Barrier`);
+    return;
+  }
+  state.energy -= sp.cost;
+  h.barrierMax = Math.round(135 + state.floor * 16);
+  h.barrierHp = h.barrierMax;
+  sfx('shield');
+  spawnParticles(h.x, h.y - 10, '#38bdf8', 20, 75);
+  toast(`Abyss Barrier raised (${h.barrierMax} Shield · Drains Mana)!`);
+}
+
+function getSpellStats(spellKey){
+  const fl = state.floor;
+  if(spellKey === 'bluefire'){
+    return {
+      castRange: 225 + Math.min(80, fl * 1.2),
+      orbRadius: 6 + Math.min(8, fl * 0.14),
+      blastRadius: 42 + Math.min(34, fl * 0.55),
+      dmg: Math.round((48 + fl * 9) * 1.15)
+    };
+  }
+  if(spellKey === 'soulhand'){
+    return {
+      castRange: 195 + Math.min(65, fl * 1.0),
+      handScale: 1.0 + Math.min(0.65, fl * 0.012),
+      slamRadius: 54 + Math.min(32, fl * 0.5),
+      dmg: Math.round((64 + fl * 12) * 1.2)
+    };
+  }
+  return { castRange: CFG.spells[spellKey]?.castRange || 190 };
 }
 
 function castSpellAt(spellKey, tx, ty){
@@ -844,46 +938,64 @@ function castSpellAt(spellKey, tx, ty){
     return false;
   }
 
+  const h = state.hero;
+  const stats = getSpellStats(spellKey);
+  const dist = Math.hypot(tx - h.x, ty - h.y);
+  if(stats.castRange > 0 && dist > stats.castRange){
+    toast(`Out of range! (${Math.round(dist)} / ${Math.round(stats.castRange)}px)`);
+    return false;
+  }
+
   state.energy -= sp.cost;
   state.spellCds[spellKey] = sp.cd;
   state.selectedSpell = null;
-  sfx('spell');
 
-  state.circles.push({
-    x: tx, y: ty, r: sp.r, shape: sp.shape, c1: sp.c1, c2: sp.c2,
-    t: spellKey === 'curse' ? 6.0 : 0.85,
-    maxT: spellKey === 'curse' ? 6.0 : 0.85,
-    rot: 0
-  });
-
-  if(spellKey === 'wall'){
-    state.walls.push({x:tx, y:ty, hp:300, maxHp:300, t:9.0});
-    spawnParticles(tx, ty, sp.c2, 14, 55);
-    toast('Bone Wall raised!');
-  } else if(spellKey === 'curse'){
-    let hits = 0;
-    for(const e of state.enemies){
-      if(Math.hypot(e.x - tx, e.y - ty) <= sp.r + e.r){
-        e.curse = 6.0; e.slow = 6.0; hits++;
-      }
-    }
-    spawnParticles(tx, ty, sp.c1, 18, 70);
-    toast(`Abyss Curse afflicted ${hits} foes!`);
-  } else if(spellKey === 'boom'){
-    const nearCorpses = state.corpses.filter(c => Math.hypot(c.x - tx, c.y - ty) <= sp.r);
-    state.corpses = state.corpses.filter(c => !nearCorpses.includes(c));
-    const dmg = Math.round((54 + 34 * Math.min(5, nearCorpses.length)) * (1 + state.floor*0.12));
-    for(const e of state.enemies){
-      if(Math.hypot(e.x - tx, e.y - ty) <= sp.r + e.r) damageEnemy(e, dmg, sp.c1);
-    }
-    spawnParticles(tx, ty, sp.c1, 24, 95);
-    toast(`Corpse Blast (${dmg} DMG)!`);
+  if(spellKey === 'bluefire'){
+    sfx('fire');
+    // Launch a scaling Dark-Blue Hellfire Orb toward target location (or locked enemy near cursor)
+    const snappedEnemy = state.enemies.find(e => e.hp > 0 && Math.hypot(e.x - tx, e.y - ty) <= e.r + 22);
+    state.shots.push({
+      x: h.x, y: h.y - 16,
+      tx: snappedEnemy ? snappedEnemy.x : tx,
+      ty: snappedEnemy ? snappedEnemy.y : ty,
+      target: snappedEnemy || null,
+      dmg: stats.dmg,
+      col: '#2563eb',
+      coreCol: '#7dd3fc',
+      r: stats.orbRadius,
+      splash: stats.blastRadius,
+      isBlueFire: true,
+      hostile: false
+    });
+    spawnParticles(h.x, h.y - 16, '#38bdf8', 12, 60);
+    toast(`Dark Blue Fire launched (${stats.dmg} DMG)!`);
+  } else if(spellKey === 'soulhand'){
+    sfx('slam');
+    state.shake = 0.42;
+    state.circles.push({
+      x: tx, y: ty, r: stats.slamRadius, shape: 'rect', c1: '#63ffb0', c2: '#a855f7', t: 1.0, maxT: 1.0, rot: 0
+    });
+    state.soulHands.push({
+      x: tx, y: ty,
+      scale: stats.handScale,
+      radius: stats.slamRadius,
+      dmg: stats.dmg,
+      t: 0.85, maxT: 0.85,
+      hitDone: false
+    });
+    toast(`Colossal Soul Hand summoned (${stats.dmg} DMG)!`);
   } else if(spellKey === 'step'){
     if(isWalkable(Math.floor(tx/CFG.tile), Math.floor(ty/CFG.tile))){
-      spawnParticles(state.hero.x, state.hero.y, '#68b5ff', 14, 65);
-      state.hero.x = tx; state.hero.y = ty; state.hero.path = []; state.hero.targetMarker = null;
+      sfx('spell');
+      spawnParticles(h.x, h.y, '#68b5ff', 14, 65);
+      h.x = tx; h.y = ty; h.path = []; h.targetMarker = null;
       spawnParticles(tx, ty, '#63ffb0', 18, 75);
       toast('Shadow Step!');
+    } else {
+      // Refund if clicked into solid wall
+      state.energy = Math.min(CFG.energyMax, state.energy + sp.cost);
+      state.spellCds.step = 0;
+      toast('Cannot Shadow Step into a solid wall!');
     }
   }
   return true;
@@ -1065,9 +1177,9 @@ const keys = new Set();
 window.addEventListener('keydown', e=>{
   const k = e.key.toLowerCase();
   keys.add(k);
-  if(k === '1') toggleSpell('wall');
-  if(k === '2') toggleSpell('curse');
-  if(k === '3') toggleSpell('boom');
+  if(k === '1') toggleSpell('barrier');
+  if(k === '2') toggleSpell('bluefire');
+  if(k === '3') toggleSpell('soulhand');
   if(k === '4') toggleSpell('step');
   if(k === 'q') summonUnit('bone');
   if(k === 'w' && !keys.has('arrowup')) summonUnit('beast');
@@ -1080,13 +1192,18 @@ window.addEventListener('keydown', e=>{
 window.addEventListener('keyup', e=> keys.delete(e.key.toLowerCase()));
 
 function toggleSpell(k){
-  state.selectedSpell = state.selectedSpell === k ? null : k;
   const sp = CFG.spells[k];
-  toast(state.selectedSpell ? `${sp.name} armed — Left-Click to cast` : 'Spell cancelled');
+  if(!sp) return;
+  if(sp.instant){
+    activateBarrier();
+    return;
+  }
+  state.selectedSpell = state.selectedSpell === k ? null : k;
+  toast(state.selectedSpell ? `${sp.name} armed — Left-Click within range circle` : 'Spell cancelled');
 }
 
 /* ============================================================================
-   DARK DUNGEON REBORN ART ENGINE (Summons, Roles, Commanders & Bosses)
+   DARK DUNGEON REBORN ART ENGINE (Summons, Soul Hand, Animated Monsters)
    ============================================================================ */
 const disc=(x,y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill(); };
 const ring=(x,y,r,c,w=2)=>{ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.stroke(); };
@@ -1145,7 +1262,6 @@ function drawUndead(shape, a, b, r, time, soul='#7ee8c7', crown=false){
     ink(P([-.75,-.85],[.75,-.85],[.6,.25],[-.6,.25]),'#252033',soul);
     for(const d of [-1,1]) ink(P([d*.6,-.95],[d*1.1,-.65],[d*.85,-.2],[d*.5,-.4]),'#3f3852',soul);
     skull(a,b-r*1.3,r*.55,soul);
-    // Tower Shield + Broadsword
     ink(P([-1.15,-.8],[-.65,-.95],[-.65,.55],[-.9,.85],[-1.15,.55]),'#3a324d',soul);
     ink(P([.85,.6],[.85,-1.5],[1.15,-1.8],[1.15,.6]),'#cfe6ff',soul);
   } else if(shape==='archer'){
@@ -1153,7 +1269,6 @@ function drawUndead(shape, a, b, r, time, soul='#7ee8c7', crown=false){
     limb(P([0,-.9],[0,.2]),3);
     ink(P([-.55,-.75],[.55,-.75],[.45,.25],[-.45,.25]),'#1e2923',soul);
     skull(a,b-r*1.35,r*.5,soul);
-    // Curved Soul Bow
     ctx.strokeStyle=soul; ctx.lineWidth=2.2;
     ctx.beginPath(); ctx.arc(a+r*.55, b-r*.3, r*.85, -1.2, 1.2); ctx.stroke();
   } else if(shape==='mage' || shape==='priest'){
@@ -1175,48 +1290,127 @@ function drawUndead(shape, a, b, r, time, soul='#7ee8c7', crown=false){
   }
 }
 
-function drawCreature(shape, a, b, r, c, time){
+// Animated Manhwa Monster Renderer (Breathing, Stride, Wind-up & Lunge)
+function drawAnimatedMonster(m, a, b, time){
+  const r = m.r;
+  const c = m.flash > 0 ? '#ffffff' : m.col;
+  const phase = m.bob;
+  const stride = Math.sin(phase) * 0.28;
+  const breathe = 1 + Math.sin(time/180 + a) * 0.045;
+  const windScale = m.windup > 0 ? (1 + m.windup * 0.55) : 1.0;
+
+  ctx.save();
+  ctx.translate(a, b);
+  ctx.scale(m.facingDir * breathe * windScale, (2 - breathe) * windScale);
+  ctx.translate(-a, -b);
+
   const P=(...v)=>v.map(([x,y])=>[a+x*r, b+y*r]);
   ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath(); ctx.ellipse(a,b+r,r*1.2,r*.38,0,0,6.283); ctx.fill();
-  const eye = '#ffe14d';
-  if(shape==='hound'){
-    ink(P([-1.4,.3],[-1,-.3],[-.3,-.5],[.3,-.9],[.9,-.3],[1.7,-.7],[1.3,.2],[1.1,1],[.7,.4],[-.5,.4],[-.9,1],[-1,.4]),c);
+
+  if(m.boss){
+    aura(a,b,r*1.25,c,time);
+    ctx.strokeStyle=c; ctx.lineWidth=1.2;
+    for(let i=0;i<10;i++){
+      const g2=i*.628+time/900;
+      ctx.beginPath(); ctx.moveTo(a+Math.cos(g2)*r*1.5,b+Math.sin(g2)*r*1.2); ctx.lineTo(a+Math.cos(g2)*r*2,b+Math.sin(g2)*r*1.6); ctx.stroke();
+    }
+  }
+
+  gear(m.gearType, a, b, r, c, time, true, stride);
+  const eye = m.windup > 0 ? '#ff2a55' : '#ffe14d';
+
+  if(m.shape==='hound'){
+    const legA = stride * 0.8;
+    ink(P([-1.4,.3],[-1,-.3],[-.3,-.5],[.3,-.9],[.9,-.3],[1.7,-.7+legA*0.4],[1.3,.2],[1.1+legA,1],[.7,.4],[-.5,.4],[-.9-legA,1],[-1,.4]),c);
     ink(P([-.8,.4],[-1.1,-.4],[-1,-1.4],[-.5,-.9],[0,-.9],[.5,-1.4],[.5,-.3],[-.2,.5]),c);
     eyes(a-r*.3,b-r*.5,r*.24,eye);
   } else {
     const w=0.8;
-    ink(P([-.55,.3],[-.7,1],[-.2,1],[0,.55],[.2,1],[.7,1],[.55,.3]),c);
+    // Animated striding legs
+    ink(P([-.55,.3],[-.7-stride,1],[-.2-stride,1],[0,.55],[.2+stride,1],[.7+stride,1],[.55,.3]),c);
+    // Torso
     ink(P([-w,-.7],[-.4,-.85],[.4,-.85],[w,-.7],[w*.6,.1],[.55,.5],[-.55,.5],[-w*.6,.1]),c);
-    for(const k of [-1,1]) ink(P([k*w*.8,-.75],[k*(w+.4),-.95],[k*(w+.25),.3],[k*(w+.1),.75],[k*w*.75,.2]),c);
-    ink(P([0,-1.75],[.45,-1.45],[.4,-.95],[0,-.65],[-.4,-.95],[-.45,-1.45]),shape==='skel'?'#eee8d6':c);
-    if(shape!=='skel') for(const k of [-1,1]) ink(P([k*.3,-1.55],[k*.95,-2.05],[k*.5,-1.2]),'#e9dcc0');
+    // Swinging arms
+    for(const k of [-1,1]){
+      const armSwing = k * stride * 0.45 + (m.windup > 0 ? -0.45 : 0);
+      ink(P([k*w*.8,-.75],[k*(w+.4),-.95+armSwing],[k*(w+.25),.3+armSwing],[k*(w+.1),.75+armSwing],[k*w*.75,.2]),c);
+    }
+    ink(P([0,-1.75],[.45,-1.45],[.4,-.95],[0,-.65],[-.4,-.95],[-.45,-1.45]),m.shape==='skel'?'#eee8d6':c);
+    if(m.shape!=='skel') for(const k of [-1,1]) ink(P([k*.3,-1.55],[k*.95,-2.05],[k*.5,-1.2]),'#e9dcc0');
     eyes(a,b-r*1.3,r*.22,eye);
+  }
+  gear(m.gearType, a, b, r, c, time, false, stride);
+  ctx.restore();
+
+  // Wind-up crimson warning aura before attack lands
+  if(m.windup > 0){
+    ring(a, b, r + 10 + m.windup*14, '#ff2a55', 2.2);
   }
 }
 
-function gear(g2, a, b, r, c, time, back){
+function gear(g2, a, b, r, c, time, back, stride=0){
   const P=(...v)=>v.map(([x,y])=>[a+x*r, b+y*r]);
   if(back){
     if(g2==='spikes') for(const k of [-1,0,1]) ink(P([k*.7-.3,-.6],[k*1.3,-2.1],[k*.7+.3,-.6]),'#d8d0bc');
     return;
   }
-  if(g2==='blade') ink(P([1.3,.3],[2.1,-1],[1.9,-.1],[1.55,.45]),'#dbe8f5');
-  if(g2==='spear'){ ink(P([1.35,1],[1.45,-2],[1.62,-2],[1.55,1]),'#6b4a30'); ink(P([1.2,-1.9],[1.53,-2.8],[1.85,-1.9]),'#dbe8f5'); }
-  if(g2==='staff'){ ink(P([1.4,1],[1.4,-2],[1.6,-2],[1.6,1]),'#5c3d28'); disc(a+r*1.5,b-r*2.2,r*.35,c); }
+  const wpY = stride * 0.35;
+  if(g2==='blade') ink(P([1.3,.3+wpY],[2.1,-1+wpY],[1.9,-.1+wpY],[1.55,.45+wpY]),'#dbe8f5');
+  if(g2==='spear'){ ink(P([1.35,1+wpY],[1.45,-2+wpY],[1.62,-2+wpY],[1.55,1+wpY]),'#6b4a30'); ink(P([1.2,-1.9+wpY],[1.53,-2.8+wpY],[1.85,-1.9+wpY]),'#dbe8f5'); }
+  if(g2==='staff'){ ink(P([1.4,1],[1.4,-2],[1.6,-2],[1.6,1]),'#5c3d28'); disc(a+r*1.5,b-r*2.2+Math.sin(time/140)*2,r*.35,c); }
   if(g2==='shield'){ ink(P([-1.4,-.7],[-.8,-.9],[-.8,.6],[-1.1,.9],[-1.4,.6]),'#525b6e','#ffd059'); }
   if(g2==='bow'){ ctx.strokeStyle='#d4a373'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(a+r*1.0,b-r*.3,r*1.1,-1.2,1.2); ctx.stroke(); }
-  if(g2==='claw') for(const k of [-1,1]) for(const i of [0,1,2]) ink(P([k*(1+i*.2),.3],[k*(1.35+i*.3),1.05],[k*(1.2+i*.2),.3]),'#eee8d6');
+  if(g2==='claw') for(const k of [-1,1]) for(const i of [0,1,2]) ink(P([k*(1+i*.2),.3+wpY],[k*(1.35+i*.3),1.05+wpY],[k*(1.2+i*.2),.3+wpY]),'#eee8d6');
 }
 
-function drawManhwaBoss(m, a, b, time){
-  const r=m.r, c=m.col;
-  aura(a,b,r*1.25,c,time);
-  ctx.strokeStyle=c; ctx.lineWidth=1.2;
-  for(let i=0;i<10;i++){
-    const g2=i*.628+time/900;
-    ctx.beginPath(); ctx.moveTo(a+Math.cos(g2)*r*1.5,b+Math.sin(g2)*r*1.2); ctx.lineTo(a+Math.cos(g2)*r*2,b+Math.sin(g2)*r*1.6); ctx.stroke();
+// Colossal Inked Skeletal Soul Hand Renderer (Matches Shadow Army Bone & Soul Art)
+function drawSoulHand(sh){
+  const prog = 1 - (sh.t / sh.maxT);
+  const slamDrop = prog < 0.25 ? (1 - prog/0.25) * -55 : 0;
+  const alpha = sh.t < 0.25 ? sh.t / 0.25 : 1;
+  const s = 18 * sh.scale;
+
+  ctx.save();
+  ctx.translate(sh.x, sh.y + slamDrop);
+  ctx.globalAlpha = alpha;
+
+  // Ground shadow & necromantic soul aura
+  if(slamDrop === 0){
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.beginPath(); ctx.ellipse(0, 8, s*1.45, s*0.55, 0, 0, 6.283); ctx.fill();
   }
-  drawCreature(m.shape, a, b, r*1.15, c, time);
+  aura(0, 0, s*1.2, '#63ffb0', performance.now());
+
+  // Forearm bone shaft descending from rift
+  limb([[-s*0.25, -s*2.3], [-s*0.18, -s*0.8]], 5.5);
+  limb([[s*0.25, -s*2.3], [s*0.18, -s*0.8]], 5.5);
+
+  // Palm metacarpal plate (Bone ivory with dark ink & soul rim)
+  ink([
+    [-s*0.65, -s*0.85], [s*0.65, -s*0.85],
+    [s*0.85, -s*0.1], [s*0.45, s*0.35],
+    [-s*0.45, s*0.35], [-s*0.85, -s*0.1]
+  ], '#e9e4d2', '#63ffb0');
+
+  // Glowing soul core in center of skeletal palm
+  disc(0, -s*0.28, s*0.28, INK);
+  disc(0, -s*0.28, s*0.16, '#63ffb0');
+
+  // 5 Articulated Clawed Skeletal Fingers gripping downward
+  const fingers = [
+    [[-s*0.8, -s*0.2], [-s*1.25, s*0.25], [-s*1.05, s*0.75]], // Thumb
+    [[-s*0.55, s*0.25], [-s*0.75, s*0.85], [-s*0.55, s*1.35]], // Index
+    [[-s*0.18, s*0.32], [-s*0.22, s*1.0],  [-s*0.12, s*1.52]], // Middle
+    [[s*0.18,  s*0.32], [s*0.25,  s*0.95], [s*0.18,  s*1.45]], // Ring
+    [[s*0.55,  s*0.22], [s*0.78,  s*0.78], [s*0.65,  s*1.25]]  // Pinky
+  ];
+  for(const f of fingers){
+    limb(f, 3.6);
+    const tip = f[2];
+    poly('#63ffb0', [tip[0]-2.5, tip[1]], [tip[0]+2.5, tip[1]], [tip[0], tip[1]+7]);
+  }
+
+  ctx.restore();
 }
 
 function makePortrait(shape, col, crown=false){
@@ -1254,16 +1448,16 @@ function rebuildArmyBar(){
 
   const orderBtn = document.createElement('button');
   orderBtn.id = 'orderBtn';
-  orderBtn.innerHTML = state.armyHold ? `<b>HOLD</b><span>Guard Spot</span>` : `<b>FOLLOW</b><span>Army Order</span>`;
+  orderBtn.innerHTML = state.armyHold ? `<b>HOLD</b><span>Guard Spot</span>` : `<b>HUNT</b><span>Army Mode</span>`;
   orderBtn.onclick = ()=>{
     if(state.armyHold){
       state.armyHold = null;
-      orderBtn.innerHTML = `<b>FOLLOW</b><span>Army Order</span>`;
-      toast('Army following Necromancer');
+      orderBtn.innerHTML = `<b>HUNT</b><span>Army Mode</span>`;
+      toast('Army hunting foes & guarding Necromancer');
     } else {
       state.armyHold = { x: state.hero.x, y: state.hero.y };
       orderBtn.innerHTML = `<b>HOLD</b><span>Guard Spot</span>`;
-      toast('Army holding tactical formation');
+      toast('Army holding tactical position');
     }
   };
   row.appendChild(orderBtn);
@@ -1276,8 +1470,8 @@ Object.entries(CFG.spells).forEach(([k, sp])=>{
   btn.innerHTML = `
     <span class="sp-key">[${sp.key}]</span>
     <span class="sp-cost">⚡${sp.cost}</span>
-    <span class="sp-name" style="color:${sp.c1}">${sp.name}</span>
-    <span class="sp-cd">${sp.cd}s</span>
+    <span class="sp-name" style="color:${sp.c2}">${sp.name}</span>
+    <span class="sp-cd">${sp.instant ? 'Toggle' : sp.castRange+'px'} · ${sp.cd}s</span>
     <div class="cd-sweep"></div>
     <div class="cd-num"></div>
   `;
@@ -1393,7 +1587,7 @@ $('muteBtn').onclick = ()=>{
 };
 
 /* ============================================================================
-   SIMULATION UPDATE (Tactical Roles, Ranged Kiting, Commanders & Boss Commands)
+   SIMULATION UPDATE (Autonomous Summons + Hero Peel, Closest Aggro, Spells)
    ============================================================================ */
 function moveHeroWithCollision(dx, dy, dt){
   const h = state.hero;
@@ -1432,7 +1626,20 @@ function update(dt){
   if(state.bossDoor) state.bossDoor.pulse += dt * 4;
   if(state.exitPortal) state.exitPortal.rot += dt * 2.5;
 
-  state.energy = Math.min(CFG.energyMax, state.energy + CFG.energyRegen * dt);
+  // Abyss Barrier continuous mana drain while active
+  if(h.barrierHp > 0){
+    state.energy -= 0.85 * dt;
+    if(state.energy <= 0){
+      state.energy = 0;
+      h.barrierHp = 0;
+      state.spellCds.barrier = CFG.spells.barrier.cd;
+      sfx('death');
+      toast('Energy depleted! Abyss Barrier collapsed.');
+    }
+  } else {
+    state.energy = Math.min(CFG.energyMax, state.energy + CFG.energyRegen * dt);
+  }
+
   for(const k in state.spellCds) state.spellCds[k] = Math.max(0, state.spellCds[k] - dt);
   for(const k in state.summonCds) state.summonCds[k] = Math.max(0, state.summonCds[k] - dt);
 
@@ -1467,7 +1674,7 @@ function update(dt){
     return;
   }
 
-  // 2. Local Exploration Fog (Tighter radius so player discovers rooms as they walk)
+  // 2. Local Exploration Fog
   const htx = Math.floor(h.x / CFG.tile), hty = Math.floor(h.y / CFG.tile);
   const sr = Math.ceil(CFG.sightRadius);
   for(let y=0; y<state.mapH; y++){
@@ -1497,7 +1704,16 @@ function update(dt){
     if(m.y < 0){ m.y = state.mapH * CFG.tile; m.x = Math.random() * state.mapW * CFG.tile; }
   }
 
-  // 3. Summoned Army Tactical AI (Tanks front, Melee flank, Archers/Mages backline, Priests heal)
+  // 3. Autonomous Summoned Army AI with Necromancer Peel Priority
+  // Check if any monster is threatening the Necromancer within heroPeelRange (98px)
+  let heroThreat = null, bestThreatD = CFG.heroPeelRange;
+  for(const e of state.enemies){
+    if(e.hp <= 0) continue;
+    if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
+    const hd = Math.hypot(e.x - h.x, e.y - h.y);
+    if(hd < bestThreatD){ bestThreatD = hd; heroThreat = e; }
+  }
+
   const anchor = state.armyHold || h;
   state.army.forEach((u, idx)=>{
     u.bob += dt * 9;
@@ -1505,45 +1721,54 @@ function update(dt){
     u.swing = Math.max(0, u.swing - dt);
 
     // Abyssal Priest heals injured allies & Necromancer
-    if(u.shape === 'priest'){
-      if(u.cd <= 0){
-        let lowest = h.hp < h.maxHp ? h : null;
-        let lowestRatio = h.hp / h.maxHp;
-        for(const ally of state.army){
-          const r = ally.hp / ally.maxHp;
-          if(r < lowestRatio && Math.hypot(ally.x - u.x, ally.y - u.y) <= u.range){
-            lowestRatio = r; lowest = ally;
-          }
+    if(u.shape === 'priest' && u.cd <= 0){
+      let lowest = h.hp < h.maxHp ? h : null;
+      let lowestRatio = h.hp / h.maxHp;
+      for(const ally of state.army){
+        const r = ally.hp / ally.maxHp;
+        if(r < lowestRatio && Math.hypot(ally.x - u.x, ally.y - u.y) <= u.range){
+          lowestRatio = r; lowest = ally;
         }
-        if(lowest && lowestRatio < 0.96){
-          u.cd = u.maxCd;
-          const heal = Math.round(u.dmg * 1.4);
-          lowest.hp = Math.min(lowest.maxHp, lowest.hp + heal);
-          state.floats.push({x:lowest.x, y:lowest.y-22, txt:`+${heal}`, col:'#63ffb0', t:0.8});
-          spawnParticles(lowest.x, lowest.y, '#63ffb0', 8, 40);
+      }
+      if(lowest && lowestRatio < 0.96){
+        u.cd = u.maxCd;
+        const heal = Math.round(u.dmg * 1.4);
+        lowest.hp = Math.min(lowest.maxHp, lowest.hp + heal);
+        state.floats.push({x:lowest.x, y:lowest.y-22, txt:`+${heal}`, col:'#63ffb0', t:0.8});
+        spawnParticles(lowest.x, lowest.y, '#63ffb0', 8, 40);
+      }
+    }
+
+    const distFromHero = Math.hypot(u.x - h.x, u.y - h.y);
+    let target = null;
+
+    // Priority 1: If a monster gets close to the Necromancer, leave current fight and peel to protect!
+    if(heroThreat && distFromHero < 260){
+      target = heroThreat;
+    }
+    // Priority 2: If within leash range, independently detect and engage closest enemy in summonDetectRange
+    else if(distFromHero <= CFG.summonLeashRange){
+      if(state.focusTarget && state.focusTarget.hp > 0 && Math.hypot(state.focusTarget.x - u.x, state.focusTarget.y - u.y) <= CFG.summonDetectRange){
+        target = state.focusTarget;
+      } else {
+        let bestD = CFG.summonDetectRange;
+        for(const e of state.enemies){
+          if(e.hp <= 0) continue;
+          if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
+          const d = Math.hypot(e.x - u.x, e.y - u.y);
+          if(d < bestD){ bestD = d; target = e; }
         }
       }
     }
 
-    let target = state.focusTarget && state.focusTarget.hp > 0 && Math.hypot(state.focusTarget.x - anchor.x, state.focusTarget.y - anchor.y) < 280
-      ? state.focusTarget : null;
-    if(!target){
-      let bestD = u.range > 100 ? 220 : 185;
-      for(const e of state.enemies){
-        if(e.hp <= 0) continue;
-        if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
-        const d = Math.hypot(e.x - u.x, e.y - u.y);
-        if(d < bestD){ bestD = d; target = e; }
-      }
-    }
+    // Default forward vanguard escort formation around anchor when no target is engaged
+    const fwdAng = h.facing;
+    const fanAng = fwdAng + ((idx % 5) - 2) * 0.42;
+    const escortDist = u.role === 'Tank' ? 56 : (u.role === 'Ranged' || u.role === 'Mage' || u.role === 'Healer' ? 38 : 48);
+    let gx = anchor.x + Math.cos(fanAng) * escortDist;
+    let gy = anchor.y + Math.sin(fanAng) * escortDist;
 
-    // Role-based formation offset around Necromancer
-    const roleRadius = u.role === 'Tank' ? 38 : (u.role === 'Ranged' || u.role === 'Mage' || u.role === 'Healer' ? 24 : 30);
-    const roleBiasY  = u.role === 'Tank' ? -24 : (u.role === 'Ranged' || u.role === 'Healer' ? 18 : -8);
-    let gx = anchor.x + Math.cos(idx * 1.35) * roleRadius;
-    let gy = anchor.y + Math.sin(idx * 1.35) * roleRadius + roleBiasY;
-
-    if(target && Math.hypot(u.x - anchor.x, u.y - anchor.y) < 290){
+    if(target){
       const d = Math.hypot(target.x - u.x, target.y - u.y);
       if(d <= u.range + target.r){
         if(u.cd <= 0 && u.shape !== 'priest'){
@@ -1568,7 +1793,6 @@ function update(dt){
             }
           }
         }
-        // Ranged units backstep if enemy gets too close
         if((u.shape === 'archer' || u.shape === 'mage') && d < 75){
           gx = u.x - (target.x - u.x);
           gy = u.y - (target.y - u.y);
@@ -1580,11 +1804,14 @@ function update(dt){
       }
     }
 
+    // Soft separation so summoned units don't stack on top of one another or the hero
     let sx = 0, sy = 0;
+    const hd = Math.hypot(u.x - h.x, u.y - h.y);
+    if(hd > 0 && hd < 28){ sx += (u.x - h.x)/hd * 55; sy += (u.y - h.y)/hd * 55; }
     for(const other of state.army){
       if(other === u) continue;
       const od = Math.hypot(u.x - other.x, u.y - other.y);
-      if(od > 0 && od < 22){ sx += (u.x - other.x)/od * 35; sy += (u.y - other.y)/od * 35; }
+      if(od > 0 && od < 24){ sx += (u.x - other.x)/od * 40; sy += (u.y - other.y)/od * 40; }
     }
 
     const dx = gx - u.x + sx*dt, dy = gy - u.y + sy*dt, dist = Math.hypot(dx, dy);
@@ -1617,39 +1844,48 @@ function update(dt){
     }
   }
 
-  // 5. Smart Enemy AI (Range-aware, Commanders rally squads, Boss commands reinforcements)
+  // 5. Smart Enemy AI: True Closest Target (Hero vs Summons) + Manhwa Wind-up & Lunge Animations
   for(const e of state.enemies){
     if(e.hp <= 0) continue;
-    e.bob += dt * 7;
     e.cd = Math.max(0, e.cd - dt);
     e.cmdCd = Math.max(0, e.cmdCd - dt);
     e.rallied = Math.max(0, e.rallied - dt);
-    e.atkAnim = Math.max(0, e.atkAnim - dt);
+    e.windup = Math.max(0, e.windup - dt);
+    e.lunge = Math.max(0, e.lunge - dt);
+    e.stun = Math.max(0, e.stun - dt);
     e.flash = Math.max(0, e.flash - dt);
     e.curse = Math.max(0, e.curse - dt);
     e.slow = Math.max(0, e.slow - dt);
 
     if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
+    if(e.stun > 0) continue;
 
-    // Pick target: Dread Knights (Tanks) draw extra aggro within 95px
-    let nearest = h, bestD = Math.hypot(h.x - e.x, h.y - e.y);
+    // Lunge displacement forward during melee strike
+    if(e.lunge > 0){
+      const lx = e.x + Math.cos(e.lungeAng) * 140 * dt;
+      const ly = e.y + Math.sin(e.lungeAng) * 140 * dt;
+      if(isWalkable(Math.floor(lx/CFG.tile), Math.floor(ly/CFG.tile))){ e.x = lx; e.y = ly; }
+    }
+
+    // True Closest Target Selection: checks Necromancer AND every Summoned Unit
+    let nearest = h;
+    let bestD = Math.hypot(h.x - e.x, h.y - e.y);
     for(const u of state.army){
+      if(u.hp <= 0) continue;
       const ud = Math.hypot(u.x - e.x, u.y - e.y);
-      const effectiveD = u.role === 'Tank' ? ud * 0.65 : ud;
-      if(effectiveD < bestD){ bestD = ud; nearest = u; }
+      if(ud < bestD){ bestD = ud; nearest = u; }
     }
 
     const aggroRange = e.rallied > 0 ? 320 : (e.role === 'commander' || e.boss ? 235 : 195);
     if(bestD < aggroRange){
-      // Commander & Boss War-Command Skill: rallies nearby monsters to charge & gain haste
+      e.facingDir = nearest.x < e.x ? -1 : 1;
+
       if((e.role === 'commander' || e.boss) && e.cmdCd <= 0){
         e.cmdCd = e.boss ? 6.5 : 8.0;
         sfx('rally');
         state.circles.push({x:e.x, y:e.y, r:120, shape:'hexagram', c1:'#ff4d6d', c2:'#ffd059', t:0.9, maxT:0.9, rot:0});
         for(const ally of state.enemies){
-          if(ally.hp > 0 && Math.hypot(ally.x - e.x, ally.y - e.y) < 190){
-            ally.rallied = 4.5;
-          }
+          if(ally.hp > 0 && Math.hypot(ally.x - e.x, ally.y - e.y) < 190) ally.rallied = 4.5;
         }
         if(e.boss && state.enemies.length < 10){
           const guardDef = state.world.mobs[2];
@@ -1657,8 +1893,8 @@ function update(dt){
             name:guardDef.name, role:guardDef.role, shape:guardDef.shape, gearType:guardDef.gear, col:guardDef.col,
             hp:Math.round(guardDef.hp*(1+state.floor*0.2)), maxHp:Math.round(guardDef.hp*(1+state.floor*0.2)),
             dmg:Math.round(guardDef.dmg*(1+state.floor*0.14)), sp:guardDef.sp, range:guardDef.range,
-            r:12, boss:false, squadId:999, x:e.x+(Math.random()-0.5)*50, y:e.y+25,
-            cd:0.5, cmdCd:5, rallied:4.5, atkAnim:0, flash:0, bob:0, curse:0, slow:0
+            r:12, boss:false, squadId:999, x:e.x+(Math.random()-0.5)*50, y:e.y+25, facingDir:1,
+            cd:0.5, cmdCd:5, rallied:4.5, windup:0, lunge:0, lungeAng:0, stun:0, flash:0, bob:0, curse:0, slow:0
           });
           toast(`${e.name} roars a Royal Command and summons guards!`);
         } else {
@@ -1670,12 +1906,13 @@ function update(dt){
       const haste = e.rallied > 0 ? 1.28 : 1.0;
 
       if(bestD > atkReach){
+        e.bob += dt * 9.5;
         const dx = nearest.x - e.x, dy = nearest.y - e.y;
         const spd = e.sp * haste * (e.slow > 0 ? 0.5 : 1) * dt;
         const nx = e.x + (dx/bestD)*spd, ny = e.y + (dy/bestD)*spd;
         if(isWalkable(Math.floor(nx/CFG.tile), Math.floor(ny/CFG.tile))){ e.x = nx; e.y = ny; }
       } else {
-        // Ranged & Mage monsters kite backward if player/summons get inside 70px
+        e.bob += dt * 3.5;
         if((e.role === 'ranged' || e.role === 'mage') && bestD < 70){
           const dx = e.x - nearest.x, dy = e.y - nearest.y;
           const spd = e.sp * 0.8 * dt;
@@ -1683,8 +1920,8 @@ function update(dt){
           if(isWalkable(Math.floor(nx/CFG.tile), Math.floor(ny/CFG.tile))){ e.x = nx; e.y = ny; }
         }
         if(e.cd <= 0){
-          e.cd = (e.role === 'ranged' || e.role === 'mage' ? 1.35 : 1.05) / haste;
-          e.atkAnim = 0.22;
+          e.cd = (e.role === 'ranged' || e.role === 'mage' ? 1.35 : 1.1) / haste;
+          e.windup = 0.24;
           const hitDmg = Math.round(e.dmg * haste);
           if(e.role === 'ranged' || e.role === 'mage'){
             state.shots.push({
@@ -1692,8 +1929,13 @@ function update(dt){
               dmg:hitDmg, col:e.col, r: e.role === 'mage' ? 5 : 3.5, hostile:true
             });
           } else {
-            nearest.hp = Math.max(0, nearest.hp - hitDmg);
-            state.floats.push({x:nearest.x, y:nearest.y-20, txt:`-${hitDmg}`, col:'#ff4d6d', t:0.8});
+            e.lunge = 0.14;
+            e.lungeAng = Math.atan2(nearest.y - e.y, nearest.x - e.x);
+            if(nearest === h) damageHero(hitDmg);
+            else {
+              nearest.hp = Math.max(0, nearest.hp - hitDmg);
+              state.floats.push({x:nearest.x, y:nearest.y-20, txt:`-${hitDmg}`, col:'#ff4d6d', t:0.8});
+            }
           }
         }
       }
@@ -1712,23 +1954,53 @@ function update(dt){
 
   state.army = state.army.filter(u => u.hp > 0);
 
-  // 6. Projectiles, Magic Circles & Particles
+  // 6. Colossal Soul Hand Slams
+  for(const sh of state.soulHands){
+    sh.t -= dt;
+    const prog = 1 - (sh.t / sh.maxT);
+    if(prog >= 0.25 && !sh.hitDone){
+      sh.hitDone = true;
+      spawnParticles(sh.x, sh.y, '#63ffb0', 26, 105);
+      spawnParticles(sh.x, sh.y, '#a855f7', 16, 85);
+      for(const e of state.enemies){
+        if(e.hp > 0 && Math.hypot(e.x - sh.x, e.y - sh.y) <= sh.radius + e.r){
+          e.stun = 1.1;
+          damageEnemy(e, sh.dmg, '#63ffb0');
+        }
+      }
+    }
+  }
+  state.soulHands = state.soulHands.filter(sh => sh.t > 0);
+
+  // 7. Projectiles, Magic Circles & Particles
   for(const s of state.shots){
     const tx = s.target && s.target.hp > 0 ? s.target.x : s.tx;
     const ty = s.target && s.target.hp > 0 ? s.target.y : s.ty;
-    const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), v = 310 * dt;
+    const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), v = (s.isBlueFire ? 345 : 310) * dt;
+
+    if(s.isBlueFire){
+      spawnParticles(s.x, s.y, '#2563eb', 2, 24);
+      spawnParticles(s.x, s.y, '#38bdf8', 1, 18);
+    }
+
     if(d <= v){
       if(s.hostile){
-        if(s.target && s.target.hp > 0){
+        if(s.target === h) damageHero(s.dmg);
+        else if(s.target && s.target.hp > 0){
           s.target.hp = Math.max(0, s.target.hp - s.dmg);
           state.floats.push({x:s.target.x, y:s.target.y-20, txt:`-${s.dmg}`, col:'#ff4d6d', t:0.8});
         }
       } else {
-        if(s.target && s.target.hp > 0) damageEnemy(s.target, s.dmg, s.col);
+        if(s.target && s.target.hp > 0) damageEnemy(s.target, s.dmg, s.isBlueFire ? '#38bdf8' : s.col);
         if(s.splash > 0){
+          if(s.isBlueFire){
+            state.circles.push({x:tx, y:ty, r:s.splash, shape:'star8', c1:'#1d4ed8', c2:'#38bdf8', t:0.75, maxT:0.75, rot:0});
+            spawnParticles(tx, ty, '#2563eb', 24, 105);
+            spawnParticles(tx, ty, '#7dd3fc', 14, 80);
+          }
           for(const other of state.enemies){
-            if(other !== s.target && other.hp > 0 && Math.hypot(other.x - tx, other.y - ty) <= s.splash){
-              damageEnemy(other, Math.round(s.dmg * 0.5), s.col);
+            if(other !== s.target && other.hp > 0 && Math.hypot(other.x - tx, other.y - ty) <= s.splash + other.r){
+              damageEnemy(other, s.isBlueFire ? s.dmg : Math.round(s.dmg * 0.5), s.isBlueFire ? '#38bdf8' : s.col);
             }
           }
         }
@@ -1745,16 +2017,13 @@ function update(dt){
   for(const c of state.circles){ c.t -= dt; c.rot += dt * 1.4; }
   state.circles = state.circles.filter(c => c.t > 0);
 
-  for(const w of state.walls) w.t -= dt;
-  state.walls = state.walls.filter(w => w.t > 0 && w.hp > 0);
-
   for(const p of state.particles){ p.t -= dt; p.x += p.vx*dt; p.y += p.vy*dt; }
   state.particles = state.particles.filter(p => p.t > 0);
 
   for(const f of state.floats){ f.t -= dt; f.y -= 24*dt; }
   state.floats = state.floats.filter(f => f.t > 0);
 
-  // 7. Smooth Over-the-Shoulder Camera Following Hero
+  // 8. Smooth Over-the-Shoulder Camera Following Hero
   const z = state.cam.zoom;
   const p = state.cam.pitch;
   const halfW = (viewW / 2) / z, halfH = (viewH / 2) / (z * p);
@@ -1893,6 +2162,31 @@ function drawNecromancer(h, time){
   skull(hx+14, hy-27, 4.2, G);
   disc(hx-15, hy-17+sw*0.4, 3.5+Math.sin(time/110), G);
   disc(hx-15, hy-17+sw*0.4, 1.5, '#fff');
+
+  // Active Abyss Barrier Hexagonal Dome around Necromancer
+  if(h.barrierHp > 0){
+    const pct = h.barrierHp / h.barrierMax;
+    ctx.save();
+    ctx.translate(hx, hy - 14);
+    ctx.globalAlpha = 0.22 + pct * 0.16;
+    disc(0, 0, 32, '#0284c7');
+    ctx.globalAlpha = 0.85;
+    ring(0, 0, 32, '#38bdf8', 2.4);
+    ctx.rotate(time / 900);
+    ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for(let i=0; i<6; i++){
+      const a = i * (Math.PI/3);
+      const px = Math.cos(a)*30, py = Math.sin(a)*30;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+
+    // Overhead Barrier Health Gauge
+    box(hx-18, hy-46, 36, 4, '#000');
+    box(hx-18, hy-46, 36*pct, 4, '#38bdf8');
+  }
 }
 
 function drawArrowMarker(x, y, pulse){
@@ -1913,7 +2207,7 @@ function drawCustomCursor(){
   if(!m.inside) return;
   ctx.save();
   ctx.translate(m.x, m.y);
-  const activeCol = state.selectedSpell ? CFG.spells[state.selectedSpell].c1 : '#63ffb0';
+  const activeCol = state.selectedSpell ? CFG.spells[state.selectedSpell].c2 : '#63ffb0';
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.lineTo(5, 15);
   ctx.lineTo(9, 23); ctx.lineTo(12, 21.5); ctx.lineTo(8, 13.5); ctx.lineTo(15, 13.5);
@@ -1936,7 +2230,6 @@ function render(time){
   ctx.save();
   const sx = state.shake > 0 ? (Math.random()-0.5)*10 : 0;
   const sy = state.shake > 0 ? (Math.random()-0.5)*10 : 0;
-  // Over-the-shoulder 2.5D camera transform (tilted pitch on ground plane)
   ctx.translate(viewW/2 + sx, viewH*0.58 + sy);
   ctx.scale(state.cam.zoom, state.cam.zoom * state.cam.pitch);
   ctx.translate(-state.cam.x, -state.cam.y);
@@ -1975,7 +2268,6 @@ function render(time){
           ctx.beginPath(); ctx.moveTo(px+6, py+8); ctx.lineTo(px+16, py+18); ctx.lineTo(px+24, py+14); ctx.stroke();
         }
       } else if(tile === 2){
-        // Tall 2.5D perspective wall face
         box(px, py-8, T, T*0.32+8, wld.bg2);
         box(px, py+T*0.24, T, T*0.64, wld.wall);
         box(px, py+T*0.24, T, 3.5, 'rgba(255,255,255,0.22)');
@@ -2001,7 +2293,6 @@ function render(time){
     disc(tc.x, tc.y-6, 1.5, '#fff');
   }
 
-  // Helper to counter-stretch upright sprites so characters stand tall in 2.5D perspective
   const drawUpright = (wx, wy, fn) => {
     ctx.save();
     ctx.translate(wx, wy);
@@ -2011,7 +2302,6 @@ function render(time){
     ctx.restore();
   };
 
-  // Layer 4: Props, Corpses, Boss Door & Exit Portal
   for(const p of state.props){
     drawUpright(p.x, p.y, ()=>{
       if(p.kind === 'grave') ink([[p.x-6,p.y+6],[p.x-6,p.y-5],[p.x,p.y-9],[p.x+6,p.y-5],[p.x+6,p.y+6]], '#5c5366');
@@ -2034,18 +2324,30 @@ function render(time){
   }
   if(state.armyHold) ring(state.armyHold.x, state.armyHold.y, 18, '#ffd059', 2);
 
+  // Spell Range Ring + Targeting Magic Circle
   if(state.selectedSpell){
     const sp = CFG.spells[state.selectedSpell];
-    drawManhwaMagicCircle({ x: state.mouseWorld.x, y: state.mouseWorld.y, r: sp.r, shape: sp.shape, c1: sp.c1, c2: sp.c2, t: 1, rot: time/750 });
-  }
-  for(const c of state.circles) drawManhwaMagicCircle(c);
-  for(const w of state.walls){
-    drawUpright(w.x, w.y, ()=>{
-      for(let i=-2;i<=2;i++) box(w.x+i*7-2, w.y-14, 4.5, 24, '#e8e4d8');
+    const stats = getSpellStats(state.selectedSpell);
+    const inRange = Math.hypot(state.mouseWorld.x - state.hero.x, state.mouseWorld.y - state.hero.y) <= stats.castRange;
+
+    ctx.save();
+    ctx.setLineDash([7, 5]);
+    ring(state.hero.x, state.hero.y, stats.castRange, inRange ? 'rgba(99,255,176,0.55)' : 'rgba(255,77,109,0.65)', 2);
+    ctx.restore();
+
+    drawManhwaMagicCircle({
+      x: state.mouseWorld.x, y: state.mouseWorld.y,
+      r: state.selectedSpell === 'soulhand' ? stats.slamRadius : (state.selectedSpell === 'bluefire' ? stats.blastRadius : sp.r),
+      shape: sp.shape,
+      c1: inRange ? sp.c1 : '#ff4d6d',
+      c2: inRange ? sp.c2 : '#ff4d6d',
+      t: 1, rot: time/750
     });
   }
 
-  // Depth-sort all standing entities by Y so closer units overlap further units naturally
+  for(const c of state.circles) drawManhwaMagicCircle(c);
+
+  // Depth-sort standing entities
   const renderables = [];
   for(const e of state.enemies) renderables.push({ y: e.y, type:'enemy', obj:e });
   for(const u of state.army)    renderables.push({ y: u.y, type:'army',  obj:u });
@@ -2056,23 +2358,16 @@ function render(time){
     if(item.type === 'enemy'){
       const e = item.obj;
       if(e.rallied > 0) ring(e.x, e.y, e.r+6, '#ffd059', 1.6);
-      if(e.curse > 0)   ring(e.x, e.y, e.r+5, '#a855f7', 1.8);
+      if(e.stun > 0)    ring(e.x, e.y, e.r+7, '#63ffb0', 2.0);
       if(state.focusTarget === e) ring(e.x, e.y, e.r+8, '#ff4d6d', 2);
 
       drawUpright(e.x, e.y, ()=>{
-        const y = e.y - Math.abs(Math.sin(e.bob))*2.5;
+        const y = e.y - Math.abs(Math.sin(e.bob))*3.2;
         const r = e.r;
         ctx.save(); ctx.translate(e.x, e.y); ctx.scale(0.75, 0.75); ctx.translate(-e.x, -e.y);
-        if(e.boss){
-          drawManhwaBoss(e, e.x, y, time);
-        } else {
-          gear(e.gearType, e.x, y, r, e.col, time, true);
-          drawCreature(e.shape, e.x, y, r, e.flash > 0 ? '#ffffff' : e.col, time);
-          gear(e.gearType, e.x, y, r, e.col, time, false);
-        }
+        drawAnimatedMonster(e, e.x, y, time);
         ctx.restore();
 
-        // Commander Banner Crown
         if(e.role === 'commander'){
           ink([[e.x-7, y-r-19], [e.x-4, y-r-26], [e.x, y-r-22], [e.x+4, y-r-26], [e.x+7, y-r-19]], '#ffd059');
         }
@@ -2084,7 +2379,7 @@ function render(time){
     } else if(item.type === 'army'){
       const u = item.obj;
       drawUpright(u.x, u.y, ()=>{
-        const y = u.y - Math.abs(Math.sin(u.bob))*2;
+        const y = u.y - Math.abs(Math.sin(u.bob))*2.4;
         ctx.save(); ctx.translate(u.x, u.y); ctx.scale(0.72, 0.72); ctx.translate(-u.x, -u.y);
         drawUndead(u.shape, u.x, y, 13, time, u.col, u.crown);
         ctx.restore();
@@ -2103,7 +2398,27 @@ function render(time){
     }
   }
 
-  for(const s of state.shots) disc(s.x, s.y, s.r, s.col);
+  // Render Colossal Skeletal Soul Hands
+  for(const sh of state.soulHands){
+    drawUpright(sh.x, sh.y, ()=> drawSoulHand(sh));
+  }
+
+  // Render Projectiles (including glowing scaling Dark Blue Fire Orbs)
+  for(const s of state.shots){
+    if(s.isBlueFire){
+      const gr = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r*2.4);
+      gr.addColorStop(0, '#7dd3fc');
+      gr.addColorStop(0.45, '#1d4ed8');
+      gr.addColorStop(1, 'rgba(29,78,216,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r*2.4, 0, 6.283); ctx.fill();
+      disc(s.x, s.y, s.r, '#1e40af');
+      disc(s.x, s.y, s.r*0.55, '#bae6fd');
+    } else {
+      disc(s.x, s.y, s.r, s.col);
+    }
+  }
+
   for(const p of state.particles){
     ctx.globalAlpha = Math.max(0, p.t/p.maxT);
     disc(p.x, p.y, p.r, p.col);
@@ -2127,7 +2442,6 @@ function render(time){
 
   ctx.restore();
 
-  // Over-the-Shoulder Atmospheric Edge Vignette (Focuses vision around your character)
   const vig = ctx.createRadialGradient(viewW/2, viewH*0.58, viewH*0.24, viewW/2, viewH*0.58, Math.max(viewW, viewH)*0.68);
   vig.addColorStop(0, 'rgba(6,4,11,0)');
   vig.addColorStop(1, 'rgba(6,4,11,0.58)');
@@ -2146,6 +2460,15 @@ function syncHud(){
   $('floorLabel').textContent = `Floor ${state.floor}/100 · ${state.world.name} · Run Souls: ${state.runSouls} · Bank: ${save.bankSouls} · Army: ${used}/${CFG.armyMaxBase}`;
   $('hpFill').style.width = (h.hp / h.maxHp * 100) + '%';
   $('hpTxt').textContent = `HP ${Math.ceil(h.hp)} / ${h.maxHp}`;
+
+  if(h.barrierHp > 0){
+    $('shFill').style.width = (h.barrierHp / h.barrierMax * 100) + '%';
+    $('shTxt').textContent = `Barrier ${Math.ceil(h.barrierHp)} / ${h.barrierMax}`;
+  } else {
+    $('shFill').style.width = '0%';
+    $('shTxt').textContent = state.spellCds.barrier > 0 ? `Barrier CD (${state.spellCds.barrier.toFixed(1)}s)` : 'Barrier: Ready [1]';
+  }
+
   $('enFill').style.width = (state.energy / CFG.energyMax * 100) + '%';
   $('enTxt').textContent = `Energy ${Math.floor(state.energy)} / ${CFG.energyMax}`;
 
@@ -2163,7 +2486,8 @@ function syncHud(){
     const el = $('sp_' + k);
     const cd = state.spellCds[k];
     el.classList.toggle('sel', state.selectedSpell === k);
-    el.classList.toggle('cd', cd > 0 || state.energy < sp.cost);
+    el.classList.toggle('active-bar', k === 'barrier' && h.barrierHp > 0);
+    el.classList.toggle('cd', cd > 0 || (state.energy < sp.cost && !(k === 'barrier' && h.barrierHp > 0)));
     el.classList.toggle('cooling', cd > 0);
     el.querySelector('.cd-sweep').style.setProperty('--deg', Math.round((cd/sp.cd)*360) + 'deg');
     el.querySelector('.cd-num').textContent = cd > 0 ? cd.toFixed(1)+'s' : '';
