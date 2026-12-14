@@ -453,85 +453,95 @@ canvas{display:block;width:100%;height:100%}
    1. 10 ELEMENTAL TOWER WORLDS (FLOORS 1-100), RANKS, RUNES, SPELLS & SUMMONS
    ============================================================================ */
 const WORLDS = [
-  { name:'Bone Crypt',     floors:'1–10',   bg1:'#1d1524', bg2:'#08050b', floorA:'#362d3f', floorB:'#302738', wall:'#544661', crys:'#6b4e8a', torch:'#ffbe4f', boss:'Ironfang Alpha',    bShape:'hound', bCol:'#8fa3b0',
+  { name:'Bone Crypt',     floors:'1–10',   bg1:'#1d1524', bg2:'#08050b', floorA:'#362d3f', floorB:'#302738', wall:'#544661', crys:'#6b4e8a', torch:'#ffbe4f',
+    floorTex:'tex_mossy_flagstone', altTex:'tex_ashlar_stone', wallTex:'tex_cliff_outcrop', boss:'Shadow Commander', bossSvg:'shadow_commander', bShape:'hound', bCol:'#a855f7',
     mobs:[
-      { name:'Crypt Shieldbearer', role:'tank',      shape:'skel',  gear:'shield', col:'#b8b2a6', hp:115, dmg:11, sp:32, range:22 },
-      { name:'Bone Archer',        role:'ranged',    shape:'skel',  gear:'bow',    col:'#dfd9c8', hp:54,  dmg:13, sp:40, range:165 },
-      { name:'Ash Ghoul',          role:'melee',     shape:'horn',  gear:'claw',   col:'#b8434d', hp:64,  dmg:14, sp:50, range:20 },
-      { name:'Necro Acolyte',      role:'mage',      shape:'horn',  gear:'staff',  col:'#9b7aff', hp:58,  dmg:16, sp:35, range:155 },
-      { name:'Crypt Commander',    role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:135, dmg:17, sp:38, range:26 }
+      { name:'Crypt Shieldbearer', role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#b8b2a6', hp:115, dmg:11, sp:32, range:22 },
+      { name:'Bone Archer',        role:'ranged',    shape:'skel',  gear:'bow',    svgId:'shadow_archer',          col:'#dfd9c8', hp:54,  dmg:13, sp:40, range:165 },
+      { name:'Crypt Hound',        role:'melee',     shape:'horn',  gear:'claw',   svgId:'hell_gatekeeper_cerberus',col:'#f97316', hp:64,  dmg:14, sp:50, range:20 },
+      { name:'Crypt Lich',         role:'mage',      shape:'horn',  gear:'staff',  svgId:'arch_lich_decay',        col:'#9b7aff', hp:58,  dmg:16, sp:35, range:155 },
+      { name:'Crypt Commander',    role:'commander', shape:'skel',  gear:'spear',  svgId:'shadow_commander',       col:'#ffd059', hp:135, dmg:17, sp:38, range:26 }
     ]},
-  { name:'Sunken Mire',    floors:'11–20',  bg1:'#10211c', bg2:'#050b09', floorA:'#233830', floorB:'#1d3029', wall:'#375449', crys:'#3b8c6e', torch:'#63ffb0', boss:'Venom Hydra',       bShape:'hound', bCol:'#45c486',
+  { name:'Sunken Mire',    floors:'11–20',  bg1:'#10211c', bg2:'#050b09', floorA:'#233830', floorB:'#1d3029', wall:'#375449', crys:'#3b8c6e', torch:'#63ffb0',
+    floorTex:'tex_verdant_temple', altTex:'tex_mossy_flagstone', wallTex:'tex_demon_bark', boss:'Chimera Ant King', bossSvg:'chimera_ant_king', bShape:'hound', bCol:'#f43f5e',
     mobs:[
-      { name:'Shell Leviathan',    role:'tank',      shape:'hound', gear:'spikes', col:'#4e8c6f', hp:125, dmg:12, sp:30, range:22 },
-      { name:'Dart Stalker',       role:'ranged',    shape:'horn',  gear:'bow',    col:'#77b892', hp:56,  dmg:14, sp:42, range:170 },
-      { name:'Bog Ripper',         role:'melee',     shape:'hound', gear:'claw',   col:'#5c9e78', hp:68,  dmg:15, sp:52, range:20 },
-      { name:'Mire Hexweaver',     role:'mage',      shape:'horn',  gear:'staff',  col:'#63ffb0', hp:60,  dmg:17, sp:36, range:160 },
-      { name:'Swamp Warlord',      role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:145, dmg:18, sp:40, range:26 }
+      { name:'Mire Corpse Golem',  role:'tank',      shape:'hound', gear:'spikes', svgId:'corpse_golem',           col:'#4e8c6f', hp:125, dmg:12, sp:30, range:22 },
+      { name:'Web Stalker',        role:'ranged',    shape:'horn',  gear:'bow',    svgId:'arachne_weaver',         col:'#77b892', hp:56,  dmg:14, sp:42, range:170 },
+      { name:'Chimera Ravager',    role:'melee',     shape:'hound', gear:'claw',   svgId:'chimera_ant_king',       col:'#f43f5e', hp:68,  dmg:15, sp:52, range:20 },
+      { name:'Mire Arch-Lich',     role:'mage',      shape:'horn',  gear:'staff',  svgId:'arch_lich_decay',        col:'#63ffb0', hp:60,  dmg:17, sp:36, range:160 },
+      { name:'Swamp Orc Warlord',  role:'commander', shape:'horn',  gear:'spear',  svgId:'high_orc_chieftain',     col:'#ffd059', hp:145, dmg:18, sp:40, range:26 }
     ]},
-  { name:'Cinder Forge',   floors:'21–30',  bg1:'#261310', bg2:'#0c0504', floorA:'#3d2520', floorB:'#341e1a', wall:'#633b32', crys:'#c95136', torch:'#ff6b35', boss:'Ignis Behemoth',    bShape:'horn',  bCol:'#ff5e3a',
+  { name:'Cinder Forge',   floors:'21–30',  bg1:'#261310', bg2:'#0c0504', floorA:'#3d2520', floorB:'#341e1a', wall:'#633b32', crys:'#c95136', torch:'#ff6b35',
+    floorTex:'tex_corrupted_tendrils', altTex:'tex_demon_bark', wallTex:'tex_cliff_outcrop', boss:'Hell Gatekeeper Cerberus', bossSvg:'hell_gatekeeper_cerberus', bShape:'horn', bCol:'#f97316',
     mobs:[
-      { name:'Slag Juggernaut',    role:'tank',      shape:'skel',  gear:'shield', col:'#a65a46', hp:135, dmg:14, sp:30, range:22 },
-      { name:'Cinder Marksman',    role:'ranged',    shape:'horn',  gear:'bow',    col:'#ff8243', hp:58,  dmg:15, sp:42, range:175 },
-      { name:'Magma Hound',        role:'melee',     shape:'hound', gear:'claw',   col:'#e0633d', hp:70,  dmg:16, sp:55, range:20 },
-      { name:'Pyre Warlock',       role:'mage',      shape:'horn',  gear:'staff',  col:'#ffbe4f', hp:62,  dmg:19, sp:36, range:165 },
-      { name:'Forge Centurion',    role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:150, dmg:20, sp:40, range:26 }
+      { name:'Slag Corpse Golem',  role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#a65a46', hp:135, dmg:14, sp:30, range:22 },
+      { name:'Cinder Marksman',    role:'ranged',    shape:'horn',  gear:'bow',    svgId:'shadow_archer',          col:'#ff8243', hp:58,  dmg:15, sp:42, range:175 },
+      { name:'Hellhound Fiend',    role:'melee',     shape:'hound', gear:'claw',   svgId:'hell_gatekeeper_cerberus',col:'#f97316', hp:70,  dmg:16, sp:55, range:20 },
+      { name:'Pyre Arch-Lich',     role:'mage',      shape:'horn',  gear:'staff',  svgId:'arch_lich_decay',        col:'#ffbe4f', hp:62,  dmg:19, sp:36, range:165 },
+      { name:'Blood Ogre Brute',   role:'commander', shape:'skel',  gear:'spear',  svgId:'twin_headed_blood_ogre', col:'#ffd059', hp:150, dmg:20, sp:40, range:26 }
     ]},
-  { name:'Frost Citadel',  floors:'31–40',  bg1:'#111d29', bg2:'#05090f', floorA:'#273a4d', floorB:'#213242', wall:'#43607d', crys:'#69b8ff', torch:'#7ef9ff', boss:'Boreas Lich',       bShape:'skel',  bCol:'#72c8ff',
+  { name:'Frost Citadel',  floors:'31–40',  bg1:'#111d29', bg2:'#05090f', floorA:'#273a4d', floorB:'#213242', wall:'#43607d', crys:'#69b8ff', torch:'#7ef9ff',
+    floorTex:'tex_shattered_glacier', altTex:'tex_snow_slate', wallTex:'tex_glacial_abyss', boss:'Frost Elf Warlord', bossSvg:'frost_elf_warlord', bShape:'skel', bCol:'#38bdf8',
     mobs:[
-      { name:'Glacial Bastion',    role:'tank',      shape:'skel',  gear:'shield', col:'#68a6d9', hp:140, dmg:14, sp:30, range:22 },
-      { name:'Icicle Ranger',      role:'ranged',    shape:'horn',  gear:'bow',    col:'#b8e2ff', hp:60,  dmg:16, sp:42, range:175 },
-      { name:'Frost Wolf',         role:'melee',     shape:'hound', gear:'spikes', col:'#9bd4ff', hp:72,  dmg:17, sp:56, range:20 },
-      { name:'Cryo Magus',         role:'mage',      shape:'skel',  gear:'staff',  col:'#7ef9ff', hp:64,  dmg:20, sp:36, range:165 },
-      { name:'Winter Marshal',     role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:155, dmg:21, sp:40, range:26 }
+      { name:'Glacial Golem',      role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#68a6d9', hp:140, dmg:14, sp:30, range:22 },
+      { name:'Icicle Ranger',      role:'ranged',    shape:'horn',  gear:'bow',    svgId:'shadow_archer',          col:'#b8e2ff', hp:60,  dmg:16, sp:42, range:175 },
+      { name:'Frost Direwolf',     role:'melee',     shape:'hound', gear:'spikes', svgId:'dire_wolverine',         col:'#9bd4ff', hp:72,  dmg:17, sp:56, range:20 },
+      { name:'Cryo Arch-Lich',     role:'mage',      shape:'skel',  gear:'staff',  svgId:'arch_lich_decay',        col:'#7ef9ff', hp:64,  dmg:20, sp:36, range:165 },
+      { name:'Frost Elf Marshal',  role:'commander', shape:'horn',  gear:'spear',  svgId:'frost_elf_warlord',      col:'#ffd059', hp:155, dmg:21, sp:40, range:26 }
     ]},
-  { name:'Storm Spire',    floors:'41–50',  bg1:'#1a172e', bg2:'#070612', floorA:'#312c4d', floorB:'#292442', wall:'#4f477a', crys:'#9b82ff', torch:'#ffe14d', boss:'Tempest Valkyrie',  bShape:'horn',  bCol:'#ffd059',
+  { name:'Storm Spire',    floors:'41–50',  bg1:'#1a172e', bg2:'#070612', floorA:'#312c4d', floorB:'#292442', wall:'#4f477a', crys:'#9b82ff', torch:'#ffe14d',
+    floorTex:'tex_arcane_lightning', altTex:'tex_obsidian_filigree', wallTex:'tex_cliff_outcrop', boss:'Abyssal Wyvern', bossSvg:'abyssal_wyvern', bShape:'horn', bCol:'#8b5cf6',
     mobs:[
-      { name:'Aegis Automaton',    role:'tank',      shape:'skel',  gear:'shield', col:'#9d8cff', hp:145, dmg:15, sp:32, range:22 },
-      { name:'Sky Harpy',          role:'ranged',    shape:'horn',  gear:'bow',    col:'#d4b84a', hp:62,  dmg:17, sp:44, range:180 },
-      { name:'Volt Stalker',       role:'melee',     shape:'hound', gear:'claw',   col:'#7aa2ff', hp:74,  dmg:18, sp:58, range:20 },
-      { name:'Storm Caller',       role:'mage',      shape:'horn',  gear:'staff',  col:'#ffe14d', hp:66,  dmg:21, sp:36, range:170 },
-      { name:'Spire Praetor',      role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:160, dmg:22, sp:42, range:26 }
+      { name:'Aegis Golem',        role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#9d8cff', hp:145, dmg:15, sp:32, range:22 },
+      { name:'Storm Marksman',     role:'ranged',    shape:'horn',  gear:'bow',    svgId:'shadow_archer',          col:'#d4b84a', hp:62,  dmg:17, sp:44, range:180 },
+      { name:'Volt Wolverine',     role:'melee',     shape:'hound', gear:'claw',   svgId:'dire_wolverine',         col:'#7aa2ff', hp:74,  dmg:18, sp:58, range:20 },
+      { name:'Tempest Lich',       role:'mage',      shape:'horn',  gear:'staff',  svgId:'arch_lich_decay',        col:'#ffe14d', hp:66,  dmg:21, sp:36, range:170 },
+      { name:'Spire Commander',    role:'commander', shape:'skel',  gear:'spear',  svgId:'shadow_commander',       col:'#ffd059', hp:160, dmg:22, sp:42, range:26 }
     ]},
-  { name:'Venom Canopy',   floors:'51–60',  bg1:'#182111', bg2:'#070a04', floorA:'#2f3b22', floorB:'#27331c', wall:'#4d6138', crys:'#88c440', torch:'#bef264', boss:'Blight Sovereign',  bShape:'horn',  bCol:'#9ef01a',
+  { name:'Venom Canopy',   floors:'51–60',  bg1:'#182111', bg2:'#070a04', floorA:'#2f3b22', floorB:'#27331c', wall:'#4d6138', crys:'#88c440', torch:'#bef264',
+    floorTex:'tex_arachnid_web', altTex:'tex_verdant_temple', wallTex:'tex_demon_bark', boss:'High Orc Chieftain', bossSvg:'high_orc_chieftain', bShape:'horn', bCol:'#84cc16',
     mobs:[
-      { name:'Ironwood Treant',    role:'tank',      shape:'skel',  gear:'spikes', col:'#6a994e', hp:150, dmg:16, sp:30, range:22 },
-      { name:'Thorn Bowyer',       role:'ranged',    shape:'horn',  gear:'bow',    col:'#aacc00', hp:64,  dmg:18, sp:42, range:180 },
-      { name:'Acid Viper',         role:'melee',     shape:'hound', gear:'claw',   col:'#80b918', hp:76,  dmg:19, sp:58, range:20 },
-      { name:'Spore Druid',        role:'mage',      shape:'horn',  gear:'staff',  col:'#bef264', hp:68,  dmg:22, sp:36, range:170 },
-      { name:'Canopy Chieftain',   role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:165, dmg:23, sp:42, range:26 }
+      { name:'Moss Corpse Golem',  role:'tank',      shape:'skel',  gear:'spikes', svgId:'corpse_golem',           col:'#6a994e', hp:150, dmg:16, sp:30, range:22 },
+      { name:'Brood Arachne',      role:'ranged',    shape:'horn',  gear:'bow',    svgId:'arachne_weaver',         col:'#aacc00', hp:64,  dmg:18, sp:42, range:180 },
+      { name:'Venom Chimera',      role:'melee',     shape:'hound', gear:'claw',   svgId:'chimera_ant_king',       col:'#80b918', hp:76,  dmg:19, sp:58, range:20 },
+      { name:'Plague Arch-Lich',   role:'mage',      shape:'horn',  gear:'staff',  svgId:'arch_lich_decay',        col:'#bef264', hp:68,  dmg:22, sp:36, range:170 },
+      { name:'High Orc Chieftain', role:'commander', shape:'horn',  gear:'spear',  svgId:'high_orc_chieftain',     col:'#ffd059', hp:165, dmg:23, sp:42, range:26 }
     ]},
-  { name:'Astral Sanctum', floors:'61–70',  bg1:'#1c122b', bg2:'#07040e', floorA:'#35244f', floorB:'#2c1d42', wall:'#573c80', crys:'#c77dff', torch:'#e0aaff', boss:'Chronos Oracle',    bShape:'skel',  bCol:'#e0aaff',
+  { name:'Astral Sanctum', floors:'61–70',  bg1:'#1c122b', bg2:'#07040e', floorA:'#35244f', floorB:'#2c1d42', wall:'#573c80', crys:'#c77dff', torch:'#e0aaff',
+    floorTex:'tex_sandstone_strata', altTex:'tex_green_man_relief', wallTex:'tex_obsidian_filigree', boss:'Arch-Lich Decay', bossSvg:'arch_lich_decay', bShape:'skel', bCol:'#14b8a6',
     mobs:[
-      { name:'Astral Warden',      role:'tank',      shape:'skel',  gear:'shield', col:'#9d4edd', hp:155, dmg:16, sp:32, range:22 },
-      { name:'Starlight Hunter',   role:'ranged',    shape:'horn',  gear:'bow',    col:'#e0aaff', hp:66,  dmg:19, sp:44, range:185 },
-      { name:'Rift Hound',         role:'melee',     shape:'hound', gear:'claw',   col:'#7b2cbf', hp:78,  dmg:20, sp:60, range:20 },
-      { name:'Void Oracle',        role:'mage',      shape:'skel',  gear:'staff',  col:'#c77dff', hp:70,  dmg:23, sp:36, range:175 },
-      { name:'Sanctum Archon',     role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:175, dmg:24, sp:42, range:26 }
+      { name:'Pharaoh Golem',      role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#9d4edd', hp:155, dmg:16, sp:32, range:22 },
+      { name:'Tomb Mummy',         role:'ranged',    shape:'horn',  gear:'bow',    svgId:'tomb_mummy',             col:'#e0aaff', hp:66,  dmg:19, sp:44, range:185 },
+      { name:'Rift Cerberus',      role:'melee',     shape:'hound', gear:'claw',   svgId:'hell_gatekeeper_cerberus',col:'#7b2cbf', hp:78,  dmg:20, sp:60, range:20 },
+      { name:'Void Arch-Lich',     role:'mage',      shape:'skel',  gear:'staff',  svgId:'arch_lich_decay',        col:'#c77dff', hp:70,  dmg:23, sp:36, range:175 },
+      { name:'Sanctum Commander',  role:'commander', shape:'horn',  gear:'spear',  svgId:'shadow_commander',       col:'#ffd059', hp:175, dmg:24, sp:42, range:26 }
     ]},
-  { name:'Blood Bastion',  floors:'71–80',  bg1:'#260e16', bg2:'#0b0306', floorA:'#3d1b26', floorB:'#33151f', wall:'#662b3e', crys:'#d9385a', torch:'#ff4d6d', boss:'Vampiric Lord',     bShape:'horn',  bCol:'#ff2a55',
+  { name:'Blood Bastion',  floors:'71–80',  bg1:'#260e16', bg2:'#0b0306', floorA:'#3d1b26', floorB:'#33151f', wall:'#662b3e', crys:'#d9385a', torch:'#ff4d6d',
+    floorTex:'tex_corrupted_tendrils', altTex:'tex_obsidian_filigree', wallTex:'tex_cliff_outcrop', boss:'Twin-Headed Blood Ogre', bossSvg:'twin_headed_blood_ogre', bShape:'horn', bCol:'#ef4444',
     mobs:[
-      { name:'Crimson Bulwark',    role:'tank',      shape:'skel',  gear:'shield', col:'#b5173c', hp:165, dmg:17, sp:32, range:22 },
-      { name:'Blood Crossbowman',  role:'ranged',    shape:'horn',  gear:'bow',    col:'#ff758f', hp:68,  dmg:20, sp:44, range:185 },
-      { name:'Dread Gargoyle',     role:'melee',     shape:'hound', gear:'claw',   col:'#e63946', hp:80,  dmg:21, sp:60, range:20 },
-      { name:'Sanguine Bishop',    role:'mage',      shape:'horn',  gear:'staff',  col:'#ff4d6d', hp:72,  dmg:24, sp:38, range:175 },
-      { name:'Crimson General',    role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:185, dmg:25, sp:44, range:26 }
+      { name:'Crimson Golem',      role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#b5173c', hp:165, dmg:17, sp:32, range:22 },
+      { name:'Blood Arachne',      role:'ranged',    shape:'horn',  gear:'bow',    svgId:'arachne_weaver',         col:'#ff758f', hp:68,  dmg:20, sp:44, range:185 },
+      { name:'Dread Werewolf',     role:'melee',     shape:'hound', gear:'claw',   svgId:'dread_werewolf',         col:'#e63946', hp:80,  dmg:21, sp:60, range:20 },
+      { name:'Sanguine Lich',      role:'mage',      shape:'horn',  gear:'staff',  svgId:'arch_lich_decay',        col:'#ff4d6d', hp:72,  dmg:24, sp:38, range:175 },
+      { name:'Blood Ogre Warlord', role:'commander', shape:'skel',  gear:'spear',  svgId:'twin_headed_blood_ogre', col:'#ffd059', hp:185, dmg:25, sp:44, range:26 }
     ]},
-  { name:'Void Abyss',     floors:'81–90',  bg1:'#10101c', bg2:'#030308', floorA:'#202033', floorB:'#191929', wall:'#383857', crys:'#5e60ce', torch:'#64dfdf', boss:'Nihility Titan',    bShape:'hound', bCol:'#64dfdf',
+  { name:'Void Abyss',     floors:'81–90',  bg1:'#10101c', bg2:'#030308', floorA:'#202033', floorB:'#191929', wall:'#383857', crys:'#5e60ce', torch:'#64dfdf',
+    floorTex:'tex_obsidian_filigree', altTex:'tex_arcane_lightning', wallTex:'tex_glacial_abyss', boss:'Abyssal Wyvern', bossSvg:'abyssal_wyvern', bShape:'hound', bCol:'#8b5cf6',
     mobs:[
-      { name:'Obsidian Colossus',  role:'tank',      shape:'skel',  gear:'shield', col:'#5390d9', hp:175, dmg:18, sp:32, range:22 },
-      { name:'Abyssal Sniper',     role:'ranged',    shape:'horn',  gear:'bow',    col:'#64dfdf', hp:70,  dmg:21, sp:45, range:190 },
-      { name:'Null Stalker',       role:'melee',     shape:'hound', gear:'claw',   col:'#6930c3', hp:84,  dmg:22, sp:62, range:20 },
-      { name:'Entropy Weaver',     role:'mage',      shape:'skel',  gear:'staff',  col:'#48bfe3', hp:75,  dmg:25, sp:38, range:180 },
-      { name:'Abyssal Legate',     role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:195, dmg:26, sp:44, range:26 }
+      { name:'Obsidian Golem',     role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#5390d9', hp:175, dmg:18, sp:32, range:22 },
+      { name:'Abyssal Archer',     role:'ranged',    shape:'horn',  gear:'bow',    svgId:'shadow_archer',          col:'#64dfdf', hp:70,  dmg:21, sp:45, range:190 },
+      { name:'Null Direwolf',      role:'melee',     shape:'hound', gear:'claw',   svgId:'dire_wolverine',         col:'#6930c3', hp:84,  dmg:22, sp:62, range:20 },
+      { name:'Entropy Arch-Lich',  role:'mage',      shape:'skel',  gear:'staff',  svgId:'arch_lich_decay',        col:'#48bfe3', hp:75,  dmg:25, sp:38, range:180 },
+      { name:'Abyssal Commander',  role:'commander', shape:'horn',  gear:'spear',  svgId:'shadow_commander',       col:'#ffd059', hp:195, dmg:26, sp:44, range:26 }
     ]},
-  { name:'Throne of Night',floors:'91–100', bg1:'#1f1229', bg2:'#050208', floorA:'#332042', floorB:'#291936', wall:'#5e3a78', crys:'#ffd059', torch:'#63ffb0', boss:'Ashborn Monarch',   bShape:'skel',  bCol:'#ffd059',
+  { name:'Throne of Night',floors:'91–100', bg1:'#1f1229', bg2:'#050208', floorA:'#332042', floorB:'#291936', wall:'#5e3a78', crys:'#ffd059', torch:'#63ffb0',
+    floorTex:'tex_high_heavens', altTex:'tex_amber_crystal', wallTex:'tex_obsidian_filigree', boss:'Aurelia Golden Sovereign Dragon', bossSvg:'aurelia_golden_dragon', bShape:'skel', bCol:'#ffd166',
     mobs:[
-      { name:'Sovereign Phalanx',  role:'tank',      shape:'skel',  gear:'shield', col:'#c77dff', hp:190, dmg:20, sp:34, range:22 },
-      { name:'Seraphic Archer',    role:'ranged',    shape:'horn',  gear:'bow',    col:'#ffd059', hp:75,  dmg:23, sp:46, range:195 },
-      { name:'Shadow Wyvern',      role:'melee',     shape:'hound', gear:'claw',   col:'#63ffb0', hp:88,  dmg:24, sp:64, range:20 },
-      { name:'Monarch Arcanist',   role:'mage',      shape:'skel',  gear:'staff',  col:'#e0aaff', hp:80,  dmg:27, sp:40, range:185 },
-      { name:'Grand Marshal',      role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:215, dmg:28, sp:46, range:28 }
+      { name:'Sovereign Golem',    role:'tank',      shape:'skel',  gear:'shield', svgId:'corpse_golem',           col:'#c77dff', hp:190, dmg:20, sp:34, range:22 },
+      { name:'Seraphic Archer',    role:'ranged',    shape:'horn',  gear:'bow',    svgId:'shadow_archer',          col:'#ffd059', hp:75,  dmg:23, sp:46, range:195 },
+      { name:'Abyssal Wyvern',     role:'melee',     shape:'hound', gear:'claw',   svgId:'abyssal_wyvern',         col:'#63ffb0', hp:88,  dmg:24, sp:64, range:20 },
+      { name:'Monarch Arch-Lich',  role:'mage',      shape:'skel',  gear:'staff',  svgId:'arch_lich_decay',        col:'#e0aaff', hp:80,  dmg:27, sp:40, range:185 },
+      { name:'Grand Commander',    role:'commander', shape:'horn',  gear:'spear',  svgId:'shadow_commander',       col:'#ffd059', hp:215, dmg:28, sp:46, range:28 }
     ]}
 ];
 
@@ -575,11 +585,11 @@ const CFG = {
   summonLeashRange: 320,
   heroPeelRange: 100,
   summons: {
-    bone:   { name:'Bone Infantry',  role:'Melee',  key:'Q', icon:'💀', cost:3, mp:2, hp:105, dmg:20, cd:0.64, range:24,  sp:86,  summonCd:1.0, shape:'skel',   space:1, evoCost:12, slots:2, skill:'Cleave Arc (Hits nearby foes within 36px at Rank 2+)' },
-    beast:  { name:'Shadow Wolf',    role:'Flank',  key:'W', icon:'🐺', cost:4, mp:2, hp:95,  dmg:24, cd:0.46, range:22,  sp:122, summonCd:1.1, shape:'hound',  space:1, evoCost:15, slots:2, skill:'Hunter Rush (25% chance for 1.65x CRIT!)' },
+    bone:   { svgId:'shadow_soldier', name:'Bone Infantry',  role:'Melee',  key:'Q', icon:'💀', cost:3, mp:2, hp:105, dmg:20, cd:0.64, range:24,  sp:86,  summonCd:1.0, shape:'skel',   space:1, evoCost:12, slots:2, skill:'Cleave Arc (Hits nearby foes within 36px at Rank 2+)' },
+    beast:  { svgId:'dread_werewolf', name:'Shadow Wolf',    role:'Flank',  key:'W', icon:'🐺', cost:4, mp:2, hp:95,  dmg:24, cd:0.46, range:22,  sp:122, summonCd:1.1, shape:'hound',  space:1, evoCost:15, slots:2, skill:'Hunter Rush (25% chance for 1.65x CRIT!)' },
     knight: { name:'Dread Knight',   role:'Tank',   key:'E', icon:'🛡️', cost:6, mp:4, hp:255, dmg:29, cd:0.84, range:25,  sp:70,  summonCd:1.9, shape:'heavy',  space:2, evoCost:20, slots:3, skill:'Shield Vanguard (High-armor frontline protector)' },
     archer: { name:'Skeletal Archer',role:'Ranged', key:'R', icon:'🏹', cost:5, mp:3, hp:85,  dmg:25, cd:0.76, range:170, sp:82,  summonCd:1.4, shape:'archer', space:1, evoCost:18, slots:2, skill:'Longbow Volley (170px range + Tactical Kiting)' },
-    mage:   { name:'Void Caster',    role:'Mage',   key:'T', icon:'🔮', cost:6, mp:4, hp:92,  dmg:33, cd:0.94, range:155, sp:78,  summonCd:1.7, shape:'mage',   space:2, evoCost:22, slots:3, skill:'Abyss Bolt (38px splash necrotic magic)' },
+    mage:   { svgId:'arachne_weaver', name:'Void Caster',    role:'Mage',   key:'T', icon:'🔮', cost:6, mp:4, hp:92,  dmg:33, cd:0.94, range:155, sp:78,  summonCd:1.7, shape:'mage',   space:2, evoCost:22, slots:3, skill:'Abyss Bolt (38px splash necrotic magic)' },
     priest: { name:'Abyssal Priest', role:'Healer', key:'Y', icon:'🕯️', cost:6, mp:4, hp:98,  dmg:15, cd:1.35, range:140, sp:80,  summonCd:2.0, shape:'priest', space:2, evoCost:22, slots:2, skill:'Soul Mend + Auto-Raise Thralls from Corpses' }
   },
   spells: {
@@ -604,6 +614,1651 @@ const ACADEMY_UPGRADES = {
   amp:  { name:'Academy Mastery (Spell Power)',     icon:'🔮', baseCost:20, step:1.5,  max:12, desc:'+16% Spell Damage & +4% Area Radius per level.' },
   luck: { name:'Soul Resonance (Loot & Runes)',     icon:'🍀', baseCost:20, step:1.5,  max:10, desc:'+5% Rare Rune & Sealed Skill Tome drop rate per level.' }
 };
+
+
+/* ============================================================================
+   1B. DIABLO VECTOR TEXTURE ATLAS & BONE-FORGED BESTIARY SVG ENGINE
+   ============================================================================ */
+const VECTOR_TEXTURES = [
+  // ROW 1
+  {
+    id: 'tex_ashlar_stone',
+    num: '01',
+    pos: 'ROW 1 · COL 1',
+    name: 'Weathered Ashlar Stone',
+    baseColor: '#786d63',
+    desc: 'Warm grey-brown interlocking cut ashlar blocks with dark mortar seams, chipped bevel edges, and hairline fractures.',
+    patternInner: `
+      <rect width="160" height="160" fill="#73685e"/>
+      <g fill="#82766b" stroke="#2d2722" stroke-width="2.4">
+        <rect x="2" y="2" width="74" height="36" rx="2"/>
+        <rect x="80" y="2" width="78" height="36" rx="2"/>
+        <rect x="2" y="42" width="46" height="38" rx="2"/>
+        <rect x="52" y="42" width="64" height="38" rx="2"/>
+        <rect x="120" y="42" width="38" height="38" rx="2"/>
+        <rect x="2" y="84" width="84" height="36" rx="2"/>
+        <rect x="90" y="84" width="68" height="36" rx="2"/>
+        <rect x="2" y="124" width="54" height="34" rx="2"/>
+        <rect x="60" y="124" width="98" height="34" rx="2"/>
+      </g>
+      <path d="M22,4 L36,24 L28,36 M98,44 L112,68 M64,86 L78,108 L68,118 M115,126 L128,148" fill="none" stroke="#362f29" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M6,6 H72 M84,6 H154 M56,46 H112 M6,88 H82" stroke="#9e9185" stroke-width="1.3" opacity="0.7"/>
+    `
+  },
+  {
+    id: 'tex_mossy_flagstone',
+    num: '02',
+    pos: 'ROW 1 · COL 2',
+    name: 'Mossy Crypt Flagstones',
+    baseColor: '#7c7e65',
+    desc: 'Olive-grey ancient temple flagstones edged with organic creeping moss and weathered stone pits.',
+    patternInner: `
+      <rect width="160" height="160" fill="#464d36"/>
+      <g fill="#85866d" stroke="#262b1d" stroke-width="2.6">
+        <polygon points="4,4 76,4 74,52 4,50"/>
+        <polygon points="82,4 156,4 156,48 80,52"/>
+        <polygon points="4,56 54,58 52,108 4,106"/>
+        <polygon points="60,58 118,54 116,110 58,108"/>
+        <polygon points="122,54 156,54 156,108 122,110"/>
+        <polygon points="4,112 86,114 84,156 4,156"/>
+        <polygon points="92,114 156,112 156,156 90,156"/>
+      </g>
+      <g fill="#4f5d38" opacity="0.82">
+        <ellipse cx="76" cy="52" rx="18" ry="8"/>
+        <ellipse cx="56" cy="108" rx="16" ry="7"/>
+        <ellipse cx="120" cy="54" rx="14" ry="6"/>
+        <ellipse cx="88" cy="114" rx="20" ry="7"/>
+      </g>
+      <path d="M26,10 L42,34 M96,62 L84,96 M114,120 L132,146" stroke="#323626" stroke-width="1.6" fill="none"/>
+    `
+  },
+  {
+    id: 'tex_obsidian_filigree',
+    num: '03',
+    pos: 'ROW 1 · COL 3',
+    name: 'Obsidian Filigree Relief',
+    baseColor: '#3a3429',
+    desc: 'Dark bronze-charcoal carved stone floor relief featuring symmetrical Gothic quatrefoil arcs and gilded edge wear.',
+    patternInner: `
+      <rect width="160" height="160" fill="#2c271f"/>
+      <rect x="4" y="4" width="152" height="152" fill="none" stroke="#4a4133" stroke-width="2"/>
+      <line x1="80" y1="0" x2="80" y2="160" stroke="#181510" stroke-width="2.5"/>
+      <line x1="0" y1="80" x2="160" y2="80" stroke="#181510" stroke-width="2.5"/>
+      <path d="M80,14 Q96,64 146,80 Q96,96 80,146 Q64,96 14,80 Q64,64 80,14 Z" fill="#363026" stroke="#6e6049" stroke-width="1.8"/>
+      <path d="M0,0 Q54,26 80,80 Q26,54 0,0 M160,0 Q134,54 80,80 Q106,26 160,0 M0,160 Q26,106 80,80 Q54,134 0,160 M160,160 Q106,134 80,80 Q134,106 160,160" fill="none" stroke="#574b39" stroke-width="1.6"/>
+      <circle cx="80" cy="80" r="8" fill="#241f18" stroke="#857458" stroke-width="1.6"/>
+    `
+  },
+  {
+    id: 'tex_amber_crystal',
+    num: '04',
+    pos: 'ROW 1 · COL 4',
+    name: 'Fractured Amber Crystal',
+    baseColor: '#9e7726',
+    desc: 'Luminous golden-amber resin and fractured crystalline facets with deep bronze internal refraction.',
+    patternInner: `
+      <rect width="160" height="160" fill="#6b4e16"/>
+      <polygon points="0,0 74,26 42,88 0,68" fill="#a67c26"/>
+      <polygon points="74,26 160,0 132,76 42,88" fill="#85611b"/>
+      <polygon points="0,68 42,88 64,160 0,160" fill="#785717"/>
+      <polygon points="42,88 132,76 160,160 64,160" fill="#b5892e"/>
+      <polygon points="132,76 160,0 160,160" fill="#5e4311"/>
+      <polyline points="0,68 42,88 74,26 132,76 64,160" fill="none" stroke="#e5b84b" stroke-width="2" opacity="0.85"/>
+      <polyline points="42,88 132,76 160,160" fill="none" stroke="#3d2a08" stroke-width="2.4"/>
+    `
+  },
+
+  // ROW 2
+  {
+    id: 'tex_sandstone_strata',
+    num: '05',
+    pos: 'ROW 2 · COL 1',
+    name: 'Stratified Sandstone',
+    baseColor: '#8c6f47',
+    desc: 'Wind-carved ochre desert sandstone strata with dark erosion hollows and layered sedimentary ridges.',
+    patternInner: `
+      <rect width="160" height="160" fill="#5e472c"/>
+      <path d="M0,0 H160 V36 Q110,46 60,34 Q25,26 0,38 Z" fill="#b3925d"/>
+      <path d="M0,38 Q25,26 60,34 Q110,46 160,36 V74 Q105,64 55,78 Q20,86 0,72 Z" fill="#8c6d43"/>
+      <path d="M0,72 Q20,86 55,78 Q105,64 160,74 V116 Q112,126 64,112 Q24,102 0,118 Z" fill="#6b5031"/>
+      <path d="M0,118 Q24,102 64,112 Q112,126 160,116 V160 H0 Z" fill="#4a351f"/>
+      <ellipse cx="34" cy="92" rx="18" ry="11" fill="#2b1e11" opacity="0.8"/>
+      <ellipse cx="128" cy="102" rx="16" ry="10" fill="#2b1e11" opacity="0.78"/>
+      <path d="M0,38 Q25,26 60,34 Q110,46 160,36 M0,72 Q20,86 55,78 Q105,64 160,74" fill="none" stroke="#d4b379" stroke-width="1.5" opacity="0.7"/>
+    `
+  },
+  {
+    id: 'tex_glacial_abyss',
+    num: '06',
+    pos: 'ROW 2 · COL 2',
+    name: 'Glacial Abyssal Ice',
+    baseColor: '#1982a6',
+    desc: 'Deep cyan-teal translucent glacier ice revealing submerged frost fractures, trapped bubbles, and arctic depth.',
+    patternInner: `
+      <rect width="160" height="160" fill="#0d4f6e"/>
+      <path d="M0,0 H160 V54 Q95,68 45,50 Q20,42 0,56 Z" fill="#27a6cc"/>
+      <path d="M0,56 Q20,42 45,50 Q95,68 160,54 V112 Q102,98 52,116 Q22,124 0,110 Z" fill="#17789c"/>
+      <ellipse cx="52" cy="118" rx="24" ry="14" fill="#0a3952"/>
+      <ellipse cx="128" cy="134" rx="22" ry="12" fill="#082e42"/>
+      <polyline points="18,12 58,36 96,18 144,44" fill="none" stroke="#a5f3fc" stroke-width="1.6" opacity="0.85"/>
+      <polyline points="58,36 72,74 34,104" fill="none" stroke="#67e8f9" stroke-width="1.3" opacity="0.7"/>
+    `
+  },
+  {
+    id: 'tex_green_man_relief',
+    num: '07',
+    pos: 'ROW 2 · COL 3',
+    name: 'Green Man Stone Carving',
+    baseColor: '#7a7562',
+    desc: 'Ancient weathered sandstone temple relief sculpture depicting a bearded sun-deity framed by carved stone corners.',
+    patternInner: `
+      <rect width="160" height="160" fill="#5e5a4b"/>
+      <rect x="6" y="6" width="148" height="148" fill="#75705e" stroke="#363329" stroke-width="3"/>
+      <!-- Sunburst Hair & Beard Tendrils -->
+      <g fill="none" stroke="#9c957f" stroke-width="3.2" stroke-linecap="round">
+        <path d="M80,22 C66,10 50,18 44,34"/>
+        <path d="M80,22 C94,10 110,18 116,34"/>
+        <path d="M44,54 C24,52 18,72 32,86"/>
+        <path d="M116,54 C136,52 142,72 128,86"/>
+        <path d="M52,102 C44,124 58,142 80,144 C102,142 116,124 108,102"/>
+        <path d="M66,108 L62,138 M80,110 L80,144 M94,108 L98,138"/>
+      </g>
+      <!-- Sculpted Stone Face -->
+      <ellipse cx="80" cy="76" rx="24" ry="30" fill="#8c8570" stroke="#38342a" stroke-width="2"/>
+      <ellipse cx="71" cy="70" rx="4" ry="2.5" fill="#2b2820"/>
+      <ellipse cx="89" cy="70" rx="4" ry="2.5" fill="#2b2820"/>
+      <path d="M80,70 L77,84 L83,84" fill="none" stroke="#38342a" stroke-width="2"/>
+      <ellipse cx="80" cy="93" rx="6" ry="4" fill="#26231c"/>
+    `
+  },
+  {
+    id: 'tex_snow_slate',
+    num: '08',
+    pos: 'ROW 2 · COL 4',
+    name: 'Snow-Dusted Slate Blocks',
+    baseColor: '#7d8791',
+    desc: 'Dark highland slate masonry partially blanketed in soft wind-blown white snowdrifts and frost.',
+    patternInner: `
+      <rect width="160" height="160" fill="#464e57"/>
+      <g fill="#56606b" stroke="#282d33" stroke-width="2">
+        <rect x="2" y="2" width="50" height="50"/>
+        <rect x="54" y="2" width="52" height="50"/>
+        <rect x="108" y="2" width="50" height="50"/>
+        <rect x="2" y="54" width="50" height="52"/>
+        <rect x="54" y="54" width="52" height="52"/>
+        <rect x="108" y="54" width="50" height="52"/>
+        <rect x="2" y="108" width="50" height="50"/>
+        <rect x="54" y="108" width="52" height="50"/>
+        <rect x="108" y="108" width="50" height="50"/>
+      </g>
+      <!-- Soft Windblown Snowdrifts -->
+      <path d="M0,0 H72 Q62,38 26,44 Q8,48 0,34 Z" fill="#dce3ea" opacity="0.88"/>
+      <path d="M92,44 Q128,36 160,54 V126 Q116,134 86,106 Q68,84 92,44 Z" fill="#e6ecf2" opacity="0.86"/>
+      <path d="M0,116 Q38,108 62,138 Q72,150 58,160 H0 Z" fill="#cfd8e0" opacity="0.84"/>
+    `
+  },
+
+  // ROW 3
+  {
+    id: 'tex_high_heavens',
+    num: '09',
+    pos: 'ROW 3 · COL 1',
+    name: 'High Heavens Gilded Marble',
+    baseColor: '#b5943c',
+    desc: 'Ornate High Heavens golden filigree arches framing luminous sky-blue celestial marble floor inlays.',
+    patternInner: `
+      <rect width="160" height="160" fill="#8f7126"/>
+      <path d="M0,84 Q76,68 160,12 V96 Q84,148 0,160 Z" fill="#4696b8" stroke="#d4af37" stroke-width="3"/>
+      <path d="M18,128 Q84,96 154,48" fill="none" stroke="#7dd3fc" stroke-width="6" opacity="0.55"/>
+      <!-- Ornate Gold Filigree Ribbing -->
+      <path d="M0,0 L76,62 L138,0 H160 L88,74 L160,136 V160 L74,86 L0,148 V124 L60,74 L0,24 Z" fill="#c9a236" stroke="#594312" stroke-width="2"/>
+      <circle cx="74" cy="74" r="16" fill="#e6be4c" stroke="#594312" stroke-width="2.2"/>
+      <circle cx="74" cy="74" r="7" fill="#9c791e"/>
+    `
+  },
+  {
+    id: 'tex_corrupted_tendrils',
+    num: '10',
+    pos: 'ROW 3 · COL 2',
+    name: 'Corrupted Shadow Tendrils',
+    baseColor: '#2e2226',
+    desc: 'Deep crimson-charcoal abyssal flesh and writhing shadow tendrils pulsing beneath corrupted demonic ground.',
+    patternInner: `
+      <rect width="160" height="160" fill="#1c1417"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M-10,24 C36,6 64,46 112,26 C140,14 156,28 170,22" stroke="#3b292f" stroke-width="9"/>
+        <path d="M-10,64 C42,84 74,42 124,68 C148,80 162,62 170,66" stroke="#332227" stroke-width="11"/>
+        <path d="M-10,112 C32,92 84,132 132,104 C150,94 162,110 170,108" stroke="#3d282e" stroke-width="10"/>
+        <path d="M-10,146 C46,130 92,158 148,140" stroke="#2d1e23" stroke-width="8"/>
+        <path d="M12,22 C44,14 68,42 108,28 M18,68 C52,80 78,48 120,66 M24,110 C56,96 86,126 128,106" stroke="#593a43" stroke-width="2"/>
+      </g>
+    `
+  },
+  {
+    id: 'tex_cliff_outcrop',
+    num: '11',
+    pos: 'ROW 3 · COL 3',
+    name: 'Jagged Cliff Outcrop',
+    baseColor: '#666355',
+    desc: 'Layered grey-brown rocky cliff escarpment with chiseled slate shelves and tumbled talus rubble below.',
+    patternInner: `
+      <rect width="160" height="160" fill="#3d392e"/>
+      <!-- Upper Jagged Cliff Ledges -->
+      <polygon points="0,18 56,8 94,32 48,54 0,44" fill="#6f6d5e" stroke="#211f19" stroke-width="2"/>
+      <polygon points="56,8 124,14 160,36 116,58 94,32" fill="#5e5c4e" stroke="#211f19" stroke-width="2"/>
+      <polygon points="0,44 48,54 84,82 26,92 0,76" fill="#7a7767" stroke="#211f19" stroke-width="2"/>
+      <polygon points="48,54 116,58 160,72 132,96 84,82" fill="#525043" stroke="#211f19" stroke-width="2"/>
+      <!-- Talus Rubble Stones Below -->
+      <g fill="#5c5646" stroke="#1f1c16" stroke-width="1.8">
+        <ellipse cx="26" cy="116" rx="16" ry="10"/>
+        <ellipse cx="64" cy="112" rx="18" ry="11"/>
+        <ellipse cx="106" cy="118" rx="17" ry="10"/>
+        <ellipse cx="142" cy="112" rx="15" ry="9"/>
+        <ellipse cx="44" cy="140" rx="19" ry="11"/>
+        <ellipse cx="88" cy="142" rx="20" ry="11"/>
+        <ellipse cx="130" cy="140" rx="18" ry="10"/>
+      </g>
+    `
+  },
+  {
+    id: 'tex_shattered_glacier',
+    num: '12',
+    pos: 'ROW 3 · COL 4',
+    name: 'Shattered Frost Glacier',
+    baseColor: '#566e7d',
+    desc: 'Dark slate-blue permafrost ice veined with glowing white-cyan stress fractures and frosted rime patches.',
+    patternInner: `
+      <rect width="160" height="160" fill="#32414d"/>
+      <polygon points="0,0 84,18 62,82 0,68" fill="#465c6b"/>
+      <polygon points="84,18 160,0 160,78 62,82" fill="#3a4d59"/>
+      <polygon points="0,68 62,82 78,160 0,160" fill="#526b7a"/>
+      <polygon points="62,82 160,78 160,160 78,160" fill="#3e5261"/>
+      <g fill="none" stroke="#cbe6f5" stroke-linecap="round">
+        <polyline points="0,68 62,82 84,18 134,54 160,42" stroke-width="2.4" opacity="0.85"/>
+        <polyline points="62,82 78,160" stroke-width="2.2" opacity="0.8"/>
+        <polyline points="22,28 62,82 118,116 154,142" stroke-width="1.5" opacity="0.65"/>
+      </g>
+    `
+  },
+
+  // ROW 4
+  {
+    id: 'tex_arcane_lightning',
+    num: '13',
+    pos: 'ROW 4 · COL 1',
+    name: 'Arcane Lightning Fissures',
+    baseColor: '#253954',
+    desc: 'Charred obsidian dungeon rock split by jagged electric-blue arcane lightning fissures radiating from an energy core.',
+    patternInner: `
+      <rect width="160" height="160" fill="#181615"/>
+      <g fill="#262321" stroke="#0d0c0b" stroke-width="2">
+        <polygon points="6,6 54,12 48,54 10,48"/>
+        <polygon points="64,8 122,6 116,48 62,52"/>
+        <polygon points="10,62 52,66 46,112 8,106"/>
+        <polygon points="62,64 114,62 108,108 58,110"/>
+        <polygon points="122,58 156,62 154,114 118,110"/>
+        <polygon points="12,118 68,120 64,154 10,152"/>
+        <polygon points="78,118 148,116 152,154 74,154"/>
+      </g>
+      <!-- Electric Blue Lightning Cracks -->
+      <g fill="none" stroke-linecap="round">
+        <polyline points="54,12 62,64 46,112 74,154" stroke="#3b82f6" stroke-width="4.5" opacity="0.5"/>
+        <polyline points="10,48 62,64 118,110 154,114" stroke="#3b82f6" stroke-width="4.5" opacity="0.5"/>
+        <polyline points="54,12 62,64 46,112 74,154" stroke="#bae6fd" stroke-width="1.8"/>
+        <polyline points="10,48 62,64 118,110 154,114" stroke="#e0f2fe" stroke-width="1.8"/>
+      </g>
+    `
+  },
+  {
+    id: 'tex_arachnid_web',
+    num: '14',
+    pos: 'ROW 4 · COL 2',
+    name: 'Cursed Arachnid Webbing',
+    baseColor: '#8d9194',
+    desc: 'Dense gossamer white-silver spider silk stretched taut over dark crypt hollows and tangled egg-sac cavities.',
+    patternInner: `
+      <rect width="160" height="160" fill="#474a4d"/>
+      <circle cx="48" cy="54" r="22" fill="#232526"/>
+      <circle cx="116" cy="96" r="26" fill="#1e2021"/>
+      <circle cx="56" cy="126" r="18" fill="#27292b"/>
+      <g fill="none" stroke="#dce1e5" opacity="0.72">
+        <line x1="0" y1="0" x2="160" y2="160" stroke-width="2.2"/>
+        <line x1="160" y1="0" x2="0" y2="160" stroke-width="2"/>
+        <line x1="80" y1="0" x2="80" y2="160" stroke-width="1.6"/>
+        <line x1="0" y1="80" x2="160" y2="80" stroke-width="1.6"/>
+        <circle cx="80" cy="80" r="24" stroke-width="1.5"/>
+        <circle cx="80" cy="80" r="46" stroke-width="1.4"/>
+        <circle cx="80" cy="80" r="68" stroke-width="1.3"/>
+        <path d="M12,24 Q80,52 148,18 M14,136 Q80,108 146,142" stroke-width="1.8"/>
+      </g>
+    `
+  },
+  {
+    id: 'tex_demon_bark',
+    num: '15',
+    pos: 'ROW 4 · COL 3',
+    name: 'Swirling Demon Bark / Mud',
+    baseColor: '#593b2c',
+    desc: 'Concentric reddish-umber gnarled wood knots and churned demonic mire ridges.',
+    patternInner: `
+      <rect width="160" height="160" fill="#3d271d"/>
+      <g fill="none" stroke="#694635" stroke-width="2.4">
+        <circle cx="46" cy="44" r="10"/>
+        <circle cx="46" cy="44" r="20"/>
+        <circle cx="46" cy="44" r="30"/>
+        <circle cx="118" cy="68" r="12"/>
+        <circle cx="118" cy="68" r="24"/>
+        <circle cx="68" cy="122" r="11"/>
+        <circle cx="68" cy="122" r="22"/>
+        <path d="M0,88 C44,74 88,98 160,82 M0,148 C56,136 108,156 160,144"/>
+      </g>
+      <circle cx="46" cy="44" r="4" fill="#24150e"/>
+      <circle cx="118" cy="68" r="5" fill="#24150e"/>
+      <circle cx="68" cy="122" r="4" fill="#24150e"/>
+    `
+  },
+  {
+    id: 'tex_verdant_temple',
+    num: '16',
+    pos: 'ROW 4 · COL 4',
+    name: 'Verdant Temple Masonry',
+    baseColor: '#545e47',
+    desc: 'Heavy moss-stained dark green-grey temple stone slabs with deep chiseled bevels and damp lichen patina.',
+    patternInner: `
+      <rect width="160" height="160" fill="#2c3324"/>
+      <g fill="#4d5741" stroke="#181c13" stroke-width="2.8">
+        <rect x="2" y="2" width="52" height="54"/>
+        <rect x="58" y="2" width="50" height="54"/>
+        <rect x="112" y="2" width="46" height="54"/>
+        <rect x="2" y="60" width="76" height="52"/>
+        <rect x="82" y="60" width="76" height="52"/>
+        <rect x="2" y="116" width="54" height="42"/>
+        <rect x="60" y="116" width="98" height="42"/>
+      </g>
+      <g fill="#5b6e3c" opacity="0.75">
+        <ellipse cx="56" cy="58" rx="16" ry="8"/>
+        <ellipse cx="80" cy="114" rx="22" ry="9"/>
+        <ellipse cx="114" cy="34" rx="12" ry="16"/>
+      </g>
+      <path d="M18,8 L32,36 M96,66 L112,98 M42,122 L52,150" stroke="#22261b" stroke-width="1.8" fill="none"/>
+    `
+  }
+];
+
+/* ============================================================================
+   2. 5 ORGANIC DIABLO BIOMES COMBINING THE VECTOR TEXTURES (NO CHESSBOARD)
+   ============================================================================ */
+
+
+const TIERS = {
+  small: {
+    key: 'small',
+    label: 'Small',
+    badge: 'SMALL TIER · 0.68x',
+    scale: 0.68,
+    yOffset: 68,
+    hpMult: 0.65,
+    atkMult: 0.70,
+    spdMult: 1.15,
+    ringColor: '#94a3b8',
+    glowOpacity: 0.25,
+    crown: false
+  },
+  medium: {
+    key: 'medium',
+    label: 'Medium',
+    badge: 'MEDIUM TIER · 0.90x',
+    scale: 0.90,
+    yOffset: 22,
+    hpMult: 1.0,
+    atkMult: 1.0,
+    spdMult: 1.0,
+    ringColor: '#38bdf8',
+    glowOpacity: 0.48,
+    crown: false
+  },
+  boss: {
+    key: 'boss',
+    label: 'Boss',
+    badge: 'BOSS TIER · 1.14x',
+    scale: 1.14,
+    yOffset: -26,
+    hpMult: 2.85,
+    atkMult: 1.65,
+    spdMult: 0.92,
+    ringColor: '#ffd166',
+    glowOpacity: 0.85,
+    crown: true
+  }
+};
+
+/* ============================================================================
+   2. ALL 16 BONE-FORGED SKELETAL MONSTER & SUMMON CLASSES
+   Every class features exposed ivory/spectral bone skulls, hollow eye sockets,
+   ribcages, vertebrae, and jointed bone limbs while keeping their iconic silhouette,
+   posture, weapons/abilities, and signature color palette!
+   ============================================================================ */
+const BESTIARY_CLASSES = [
+  /* --------------------------------------------------------------------------
+     CATEGORY 1: 8 TOWER MONSTERS (24 Tiered Variants)
+     -------------------------------------------------------------------------- */
+  {
+    id: 'shadow_commander',
+    name: 'Shadow Commander',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Vanguard Boss · Floor 10 / 50',
+    primaryColor: '#a855f7',
+    secondaryColor: '#e9d5ff',
+    boneColor: '#e6dfd3',
+    boneShadow: '#9e9589',
+    hp: 340, atk: 38, spd: 58, rng: 34,
+    abilityTitle: '⚔️ Sovereign Violet Cleave & Bone Rally',
+    abilityDesc: 'Horned skeletal warlord clad in spiked obsidian-violet plate, exposing a glowing purple-eyed skull, ribcage, and spinal column while wielding a massive violet-flame greatsword.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#a855f7" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="${id}_blade" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f3e8ff"/>
+            <stop offset="45%" stop-color="#c084fc"/>
+            <stop offset="100%" stop-color="#6b21a8"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="68" ry="16" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="56" ry="12" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="8 5"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="135" r="85" fill="url(#${id}_aura)"/>
+          <!-- Tattered Royal Violet Cape -->
+          <path d="M74,84 L50,206 L78,194 L98,210 L120,192 L142,210 L162,194 L190,206 L166,84 Z" fill="#24103a" stroke="#090512" stroke-width="3"/>
+          <path d="M82,92 L64,192 L95,182 L120,196 L145,182 L176,192 L158,92 Z" fill="#3b185f" opacity="0.65"/>
+
+          <!-- Skeletal Femur & Tibia Legs with Greaves -->
+          <g stroke="#090512" stroke-width="2.5" stroke-linejoin="round">
+            <!-- Left Bone Leg -->
+            <rect x="93" y="148" width="9" height="28" rx="4" fill="#e6dfd3"/>
+            <circle cx="97.5" cy="177" r="6" fill="#cfc6b8"/>
+            <path d="M88,180 L107,180 L104,214 L90,214 Z" fill="#2a1d3d" stroke="#a855f7" stroke-width="2"/>
+            <!-- Right Bone Leg -->
+            <rect x="138" y="148" width="9" height="28" rx="4" fill="#e6dfd3"/>
+            <circle cx="142.5" cy="177" r="6" fill="#cfc6b8"/>
+            <path d="M133,180 L152,180 L150,214 L136,214 Z" fill="#2a1d3d" stroke="#a855f7" stroke-width="2"/>
+          </g>
+
+          <!-- Skeletal Pelvis & Lumbar Spine -->
+          <path d="M92,136 L148,136 L140,154 L120,148 L100,154 Z" fill="#d8cfc0" stroke="#090512" stroke-width="2.5"/>
+          <rect x="115" y="114" width="10" height="24" rx="3" fill="#cfc6b8" stroke="#090512" stroke-width="2"/>
+          <line x1="113" y1="121" x2="127" y2="121" stroke="#090512" stroke-width="2"/>
+          <line x1="113" y1="128" x2="127" y2="128" stroke="#090512" stroke-width="2"/>
+
+          <!-- Exposed Ribcage & Open Gorget Armor -->
+          <path d="M84,82 L156,82 L148,122 L120,130 L92,122 Z" fill="#1b112b" stroke="#a855f7" stroke-width="2.5"/>
+          <!-- Glowing Ivory Ribs inside Chest Plate -->
+          <g fill="none" stroke="#eee8dc" stroke-width="4.2" stroke-linecap="round">
+            <path d="M96,92 Q120,98 144,92"/>
+            <path d="M98,102 Q120,108 142,102"/>
+            <path d="M102,112 Q120,117 138,112"/>
+          </g>
+          <rect x="117" y="88" width="6" height="28" rx="2" fill="#d8cfc0" stroke="#090512" stroke-width="1.5"/>
+
+          <!-- Spiked Pauldrons -->
+          <path d="M86,76 L56,86 L64,108 L90,102 Z" fill="#2d1947" stroke="#c084fc" stroke-width="2.4"/>
+          <polygon points="62,84 46,66 72,78" fill="#e6dfd3" stroke="#090512" stroke-width="2"/>
+          <path d="M154,76 L184,86 L176,108 L150,102 Z" fill="#2d1947" stroke="#c084fc" stroke-width="2.4"/>
+          <polygon points="178,84 194,66 168,78" fill="#e6dfd3" stroke="#090512" stroke-width="2"/>
+
+          <!-- Left Bone Arm & Clawed Gauntlet -->
+          <line x1="74" y1="104" x2="62" y2="132" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <line x1="74" y1="104" x2="62" y2="132" stroke="#e6dfd3" stroke-width="5" stroke-linecap="round"/>
+          <line x1="62" y1="132" x2="68" y2="158" stroke="#090512" stroke-width="8" stroke-linecap="round"/>
+          <line x1="62" y1="132" x2="68" y2="158" stroke="#e6dfd3" stroke-width="4.5" stroke-linecap="round"/>
+          <polygon points="60,156 76,156 72,172 62,172" fill="#3b185f" stroke="#c084fc" stroke-width="2"/>
+
+          <!-- Horned Commander Skull -->
+          <g>
+            <!-- Curved Bone Horns -->
+            <path d="M102,52 Q84,38 88,18 Q98,34 108,46 Z" fill="#e6dfd3" stroke="#090512" stroke-width="2.2"/>
+            <path d="M138,52 Q156,38 152,18 Q142,34 132,46 Z" fill="#e6dfd3" stroke="#090512" stroke-width="2.2"/>
+            <!-- Cranium & Cheekbones -->
+            <path d="M102,54 C102,38 138,38 138,54 L141,66 L133,73 L130,83 L110,83 L107,73 L99,66 Z" fill="#eee8dc" stroke="#090512" stroke-width="2.6"/>
+            <!-- Hollow Eye Sockets with Violet Soul Fire -->
+            <ellipse cx="111" cy="60" rx="5.5" ry="4.5" fill="#090512"/>
+            <ellipse cx="129" cy="60" rx="5.5" ry="4.5" fill="#090512"/>
+            <circle cx="111" cy="60" r="2.8" fill="#d8b4fe"/>
+            <circle cx="129" cy="60" r="2.8" fill="#d8b4fe"/>
+            <!-- Nasal Cavity & Skull Teeth -->
+            <polygon points="120,64 117,71 123,71" fill="#090512"/>
+            <line x1="113" y1="76" x2="113" y2="83" stroke="#090512" stroke-width="2"/>
+            <line x1="118" y1="76" x2="118" y2="83" stroke="#090512" stroke-width="2"/>
+            <line x1="122" y1="76" x2="122" y2="83" stroke="#090512" stroke-width="2"/>
+            <line x1="127" y1="76" x2="127" y2="83" stroke="#090512" stroke-width="2"/>
+            ${tier.crown ? `<polygon points="105,40 110,27 120,35 130,27 135,40" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+          </g>
+
+          <!-- Right Bone Arm & Colossal Violet-Flame Greatsword -->
+          <line x1="166" y1="104" x2="178" y2="132" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <line x1="166" y1="104" x2="178" y2="132" stroke="#e6dfd3" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(178,136) rotate(18)">
+            <!-- Violet Flame Aura around Blade -->
+            <path d="M-12,-14 L0,-118 L12,-14 Z" fill="#a855f7" opacity="0.45"/>
+            <polygon points="-7,-12 0,-108 7,-12" fill="url(#${id}_blade)" stroke="#090512" stroke-width="2.4"/>
+            <line x1="0" y1="-16" x2="0" y2="-95" stroke="#ffffff" stroke-width="1.8"/>
+            <!-- Crossguard with Mini Skull -->
+            <rect x="-18" y="-14" width="36" height="7" rx="3" fill="#2d1947" stroke="#ffd166" stroke-width="2"/>
+            <rect x="-3.5" y="-7" width="7" height="22" fill="#4c1d95" stroke="#090512" stroke-width="2"/>
+            <circle cx="0" cy="18" r="5" fill="#e6dfd3" stroke="#090512" stroke-width="2"/>
+          </g>
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'chimera_ant_king',
+    name: 'Chimera Ant King',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Apex Predator · Floor 20 / 60',
+    primaryColor: '#f43f5e',
+    secondaryColor: '#fda4af',
+    boneColor: '#ece4d8',
+    boneShadow: '#9e8f96',
+    hp: 310, atk: 44, spd: 86, rng: 28,
+    abilityTitle: '🦟 Ossified Chitin Frenzy & Crimson Scythes',
+    abilityDesc: 'Exoskeletal bone-ant monarch with a fanged insectoid skull, segmented rib-carapace, translucent magenta wing membranes, and razor-sharp bone scythe forearms.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#f43f5e" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="66" ry="15" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="54" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="130" r="84" fill="url(#${id}_aura)"/>
+          <!-- Translucent Skeletal Insect Wings -->
+          <path d="M104,88 Q42,36 28,84 Q56,112 102,106 Z" fill="#f43f5e" fill-opacity="0.28" stroke="#fda4af" stroke-width="2"/>
+          <path d="M136,88 Q198,36 212,84 Q184,112 138,106 Z" fill="#f43f5e" fill-opacity="0.28" stroke="#fda4af" stroke-width="2"/>
+          <line x1="100" y1="92" x2="40" y2="78" stroke="#e6dfd3" stroke-width="2"/>
+          <line x1="140" y1="92" x2="200" y2="78" stroke="#e6dfd3" stroke-width="2"/>
+
+          <!-- Segmented Bone Ant Abdomen -->
+          <ellipse cx="120" cy="154" rx="28" ry="20" fill="#2a121d" stroke="#f43f5e" stroke-width="2.5"/>
+          <path d="M96,150 Q120,160 144,150 M98,162 Q120,170 142,162" stroke="#e6dfd3" stroke-width="3" fill="none"/>
+
+          <!-- 4 Jointed Bone Legs -->
+          <g stroke="#090512" stroke-width="2.5" stroke-linecap="round">
+            <polyline points="98,144 72,168 78,214" fill="none" stroke="#090512" stroke-width="8"/>
+            <polyline points="98,144 72,168 78,214" fill="none" stroke="#ece4d8" stroke-width="4.5"/>
+            <polyline points="142,144 168,168 162,214" fill="none" stroke="#090512" stroke-width="8"/>
+            <polyline points="142,144 168,168 162,214" fill="none" stroke="#ece4d8" stroke-width="4.5"/>
+            <polyline points="104,158 88,184 94,216" fill="none" stroke="#090512" stroke-width="7"/>
+            <polyline points="104,158 88,184 94,216" fill="none" stroke="#cfc4b8" stroke-width="4"/>
+            <polyline points="136,158 152,184 146,216" fill="none" stroke="#090512" stroke-width="7"/>
+            <polyline points="136,158 152,184 146,216" fill="none" stroke="#cfc4b8" stroke-width="4"/>
+          </g>
+
+          <!-- Ossified Ribcage Thorax -->
+          <path d="M96,86 L144,86 L138,136 L102,136 Z" fill="#1f0d16" stroke="#f43f5e" stroke-width="2.4"/>
+          <g stroke="#ece4d8" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M100,96 Q120,102 140,96"/>
+            <path d="M102,108 Q120,114 138,108"/>
+            <path d="M104,120 Q120,126 136,120"/>
+          </g>
+
+          <!-- Bone Scythe Forearms -->
+          <path d="M94,92 L60,114 L42,84 L54,126 L88,108 Z" fill="#ece4d8" stroke="#090512" stroke-width="2.4"/>
+          <path d="M42,84 L34,68 L52,96 Z" fill="#f43f5e"/>
+          <path d="M146,92 L180,114 L198,84 L186,126 L152,108 Z" fill="#ece4d8" stroke="#090512" stroke-width="2.4"/>
+          <path d="M198,84 L206,68 L188,96 Z" fill="#f43f5e"/>
+
+          <!-- Insectoid Mandible Skull -->
+          <path d="M104,48 C104,34 136,34 136,48 L142,66 L128,80 L112,80 L98,66 Z" fill="#ece4d8" stroke="#090512" stroke-width="2.6"/>
+          <!-- Antennae Bones -->
+          <polyline points="110,38 96,20 82,24" fill="none" stroke="#ece4d8" stroke-width="3.2" stroke-linecap="round"/>
+          <polyline points="130,38 144,20 158,24" fill="none" stroke="#ece4d8" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Glowing Rose-Crimson Eye Sockets -->
+          <polygon points="103,56 116,52 114,64 104,63" fill="#090512"/>
+          <polygon points="137,56 124,52 126,64 136,63" fill="#090512"/>
+          <circle cx="110" cy="58" r="3" fill="#ff2a55"/>
+          <circle cx="130" cy="58" r="3" fill="#ff2a55"/>
+          <!-- Serrated Bone Mandibles -->
+          <path d="M106,74 L112,88 L117,77 Z" fill="#ffffff" stroke="#090512" stroke-width="1.8"/>
+          <path d="M134,74 L128,88 L123,77 Z" fill="#ffffff" stroke="#090512" stroke-width="1.8"/>
+          ${tier.crown ? `<polygon points="107,36 113,24 120,32 127,24 133,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'corpse_golem',
+    name: 'Corpse Golem',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Colossal Tank · Floor 30 / 70',
+    primaryColor: '#10b981',
+    secondaryColor: '#6ee7b7',
+    boneColor: '#dcd5c7',
+    boneShadow: '#8c867a',
+    hp: 520, atk: 34, spd: 36, rng: 30,
+    abilityTitle: '🪨 Ossuary Bastion & Necrotic Tremor',
+    abilityDesc: 'Towering juggernaut fused from dozens of giant femurs, stone slabs, and an iron-cage ribcage housing a blazing emerald soul core.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_core" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#059669" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="76" ry="17" fill="rgba(0,0,0,0.7)"/>
+        <ellipse cx="120" cy="218" rx="64" ry="13" fill="none" stroke="${tier.ringColor}" stroke-width="2.4" stroke-dasharray="10 5"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="122" r="78" fill="url(#${id}_core)" opacity="0.45"/>
+          <!-- Massive Bone-Pillar Legs -->
+          <rect x="82" y="156" width="24" height="58" rx="7" fill="#323836" stroke="#090512" stroke-width="3"/>
+          <rect x="88" y="162" width="12" height="46" rx="4" fill="#dcd5c7" stroke="#090512" stroke-width="2"/>
+          <rect x="134" y="156" width="24" height="58" rx="7" fill="#323836" stroke="#090512" stroke-width="3"/>
+          <rect x="140" y="162" width="12" height="46" rx="4" fill="#dcd5c7" stroke="#090512" stroke-width="2"/>
+
+          <!-- Stone & Bone Pelvis -->
+          <polygon points="78,140 162,140 152,162 88,162" fill="#272c2a" stroke="#10b981" stroke-width="2.4"/>
+
+          <!-- Colossal Ribcage Torso with Emerald Necrotic Core -->
+          <polygon points="68,72 172,72 160,144 80,144" fill="#232927" stroke="#090512" stroke-width="3"/>
+          <circle cx="120" cy="108" r="22" fill="url(#${id}_core)"/>
+          <polygon points="120,92 132,108 120,124 108,108" fill="#6ee7b7" stroke="#090512" stroke-width="2"/>
+          <!-- Thick Giant Ribs Spanning Across the Core -->
+          <g stroke="#dcd5c7" stroke-width="6.5" stroke-linecap="round" fill="none">
+            <path d="M76,84 Q120,94 164,84"/>
+            <path d="M78,104 Q120,114 162,104"/>
+            <path d="M82,124 Q120,134 158,124"/>
+          </g>
+
+          <!-- Shoulder Bone-Boulders & Spike Bones -->
+          <circle cx="62" cy="84" r="22" fill="#323836" stroke="#10b981" stroke-width="2.5"/>
+          <polygon points="50,68 42,46 64,62" fill="#dcd5c7" stroke="#090512" stroke-width="2"/>
+          <circle cx="178" cy="84" r="22" fill="#323836" stroke="#10b981" stroke-width="2.5"/>
+          <polygon points="190,68 198,46 176,62" fill="#dcd5c7" stroke="#090512" stroke-width="2"/>
+
+          <!-- Colossal Bone Arms & Hammer Fists -->
+          <rect x="44" y="102" width="16" height="44" rx="6" fill="#dcd5c7" stroke="#090512" stroke-width="2.5"/>
+          <polygon points="36,144 68,144 64,174 40,174" fill="#323836" stroke="#10b981" stroke-width="2.5"/>
+          <rect x="180" y="102" width="16" height="44" rx="6" fill="#dcd5c7" stroke="#090512" stroke-width="2.5"/>
+          <polygon points="172,144 204,144 200,174 176,174" fill="#323836" stroke="#10b981" stroke-width="2.5"/>
+
+          <!-- Heavy Jawed Golem Skull -->
+          <polygon points="98,44 142,44 146,66 134,76 106,76 94,66" fill="#dcd5c7" stroke="#090512" stroke-width="2.8"/>
+          <rect x="103" y="53" width="12" height="7" rx="2" fill="#090512"/>
+          <rect x="125" y="53" width="12" height="7" rx="2" fill="#090512"/>
+          <circle cx="109" cy="56.5" r="2.8" fill="#34d399"/>
+          <circle cx="131" cy="56.5" r="2.8" fill="#34d399"/>
+          <path d="M108,68 L132,68 M112,64 L112,74 M120,64 L120,74 M128,64 L128,74" stroke="#090512" stroke-width="2.2"/>
+          ${tier.crown ? `<polygon points="104,42 110,28 120,37 130,28 136,42" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'twin_headed_blood_ogre',
+    name: 'Twin-Headed Blood Ogre',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Berserker Brute · Floor 40 / 80',
+    primaryColor: '#ef4444',
+    secondaryColor: '#fca5a5',
+    boneColor: '#e5ddd0',
+    boneShadow: '#9e8b8b',
+    hp: 410, atk: 49, spd: 54, rng: 32,
+    abilityTitle: '🩸 Twin-Skull Bloodlust & Bone Cleaver',
+    abilityDesc: 'Two-headed skeletal ogre etched with glowing crimson blood-runes across its twin horned skulls, broad ribcage, and massive bone-club cleaver.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="72" ry="16" fill="rgba(0,0,0,0.68)"/>
+        <ellipse cx="120" cy="218" rx="60" ry="12" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="8 5"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="132" r="85" fill="url(#${id}_aura)"/>
+          <!-- Thick Ogre Bone Legs -->
+          <rect x="86" y="150" width="14" height="62" rx="5" fill="#e5ddd0" stroke="#090512" stroke-width="2.6"/>
+          <rect x="140" y="150" width="14" height="62" rx="5" fill="#e5ddd0" stroke="#090512" stroke-width="2.6"/>
+          <!-- Tattered Crimson Loincloth & Pelvis -->
+          <polygon points="84,138 156,138 148,158 92,158" fill="#d4cbc0" stroke="#090512" stroke-width="2.5"/>
+          <polygon points="104,144 136,144 130,182 120,174 110,182" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/>
+
+          <!-- Broad Ogre Ribcage with Blood-Rune Markings -->
+          <path d="M78,80 L162,80 L152,140 L88,140 Z" fill="#1c0b0e" stroke="#ef4444" stroke-width="2.4"/>
+          <g stroke="#e5ddd0" stroke-width="5.5" stroke-linecap="round" fill="none">
+            <path d="M84,92 Q120,100 156,92"/>
+            <path d="M86,106 Q120,114 154,106"/>
+            <path d="M90,120 Q120,128 150,120"/>
+          </g>
+          <!-- Glowing Blood Runes on Sternum -->
+          <line x1="120" y1="84" x2="120" y2="132" stroke="#ef4444" stroke-width="3.5"/>
+
+          <!-- Left & Right Bone Arms -->
+          <polyline points="78,88 54,116 58,152" fill="none" stroke="#090512" stroke-width="13" stroke-linecap="round"/>
+          <polyline points="78,88 54,116 58,152" fill="none" stroke="#e5ddd0" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="162,88 186,116 182,152" fill="none" stroke="#090512" stroke-width="13" stroke-linecap="round"/>
+          <polyline points="162,88 186,116 182,152" fill="none" stroke="#e5ddd0" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Giant Jagged Bone Cleaver in Right Hand -->
+          <g transform="translate(182,152) rotate(22)">
+            <rect x="-4" y="-12" width="8" height="36" fill="#451a1a" stroke="#090512" stroke-width="2"/>
+            <path d="M-8,-12 L-14,-82 L12,-92 L16,-12 Z" fill="#e5ddd0" stroke="#090512" stroke-width="2.6"/>
+            <path d="M12,-92 L16,-12 L8,-12 L6,-86 Z" fill="#ef4444"/>
+          </g>
+
+          <!-- LEFT OGRE SKULL -->
+          <g transform="translate(-22, 0)">
+            <path d="M104,52 Q92,40 94,26 Q102,38 109,48 Z" fill="#e5ddd0" stroke="#090512" stroke-width="2"/>
+            <path d="M104,52 C104,38 134,38 134,52 L136,68 L128,78 L110,78 L102,68 Z" fill="#e5ddd0" stroke="#090512" stroke-width="2.5"/>
+            <circle cx="112" cy="58" r="4.5" fill="#090512"/><circle cx="112" cy="58" r="2.4" fill="#ff2a55"/>
+            <circle cx="126" cy="58" r="4.5" fill="#090512"/><circle cx="126" cy="58" r="2.4" fill="#ff2a55"/>
+            <polygon points="108,72 111,64 114,72" fill="#ffffff"/>
+            <polygon points="124,72 127,64 130,72" fill="#ffffff"/>
+          </g>
+
+          <!-- RIGHT OGRE SKULL -->
+          <g transform="translate(22, 2)">
+            <path d="M134,52 Q146,40 144,26 Q136,38 129,48 Z" fill="#e5ddd0" stroke="#090512" stroke-width="2"/>
+            <path d="M104,52 C104,38 134,38 134,52 L136,68 L128,78 L110,78 L102,68 Z" fill="#e5ddd0" stroke="#090512" stroke-width="2.5"/>
+            <circle cx="112" cy="58" r="4.5" fill="#090512"/><circle cx="112" cy="58" r="2.4" fill="#ff2a55"/>
+            <circle cx="126" cy="58" r="4.5" fill="#090512"/><circle cx="126" cy="58" r="2.4" fill="#ff2a55"/>
+            <polygon points="108,72 111,64 114,72" fill="#ffffff"/>
+            <polygon points="124,72 127,64 130,72" fill="#ffffff"/>
+          </g>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'frost_elf_warlord',
+    name: 'Frost Elf Warlord',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Cryo Duelist · Floor 35 / 75',
+    primaryColor: '#38bdf8',
+    secondaryColor: '#bae6fd',
+    boneColor: '#eef6fb',
+    boneShadow: '#93b5c6',
+    hp: 295, atk: 42, spd: 82, rng: 34,
+    abilityTitle: '❄️ Glacial Bone-Blade Waltz & Cryo Aura',
+    abilityDesc: 'Slender high-elf skeleton with swept-back frost-ivory cranial crests, glowing cyan eye sockets, rime-encrusted ribcage, and dual crystalline ice-bone scimitars.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="62" ry="14" fill="rgba(0,0,0,0.62)"/>
+        <ellipse cx="120" cy="218" rx="50" ry="10" fill="none" stroke="${tier.ringColor}" stroke-width="2" stroke-dasharray="7 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="130" r="82" fill="url(#${id}_aura)"/>
+          <!-- Frost-Silk Tattered Cloak -->
+          <path d="M84,82 L64,202 L96,190 L120,206 L144,190 L176,202 L156,82 Z" fill="#0f2942" stroke="#38bdf8" stroke-width="2.2"/>
+
+          <!-- Slender Elven Bone Legs -->
+          <line x1="104" y1="142" x2="98" y2="212" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <line x1="104" y1="142" x2="98" y2="212" stroke="#eef6fb" stroke-width="5" stroke-linecap="round"/>
+          <line x1="136" y1="142" x2="142" y2="212" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <line x1="136" y1="142" x2="142" y2="212" stroke="#eef6fb" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- Pelvis & Ribcage with Frost Trim -->
+          <polygon points="96,134 144,134 138,148 102,148" fill="#cde4f2" stroke="#090512" stroke-width="2.2"/>
+          <path d="M92,82 L148,82 L140,128 L100,128 Z" fill="#132f4c" stroke="#7dd3fc" stroke-width="2.2"/>
+          <g stroke="#eef6fb" stroke-width="3.8" stroke-linecap="round" fill="none">
+            <path d="M98,92 Q120,98 142,92"/>
+            <path d="M100,103 Q120,109 140,103"/>
+            <path d="M103,114 Q120,120 137,114"/>
+          </g>
+
+          <!-- Skeletal Arms & Dual Glacial Scimitars -->
+          <polyline points="88,88 64,114 54,142" fill="none" stroke="#eef6fb" stroke-width="5" stroke-linecap="round"/>
+          <polyline points="152,88 176,114 186,142" fill="none" stroke="#eef6fb" stroke-width="5" stroke-linecap="round"/>
+          <!-- Left Ice Scimitar -->
+          <path d="M54,142 Q26,110 38,68 Q48,108 60,138 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2.2"/>
+          <!-- Right Ice Scimitar -->
+          <path d="M186,142 Q214,110 202,68 Q192,108 180,138 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2.2"/>
+
+          <!-- Sharp-Featured Elven Skull with Swept Bone Ear-Crests -->
+          <polygon points="102,54 84,42 100,62" fill="#eef6fb" stroke="#090512" stroke-width="2"/>
+          <polygon points="138,54 156,42 140,62" fill="#eef6fb" stroke="#090512" stroke-width="2"/>
+          <path d="M104,50 C104,35 136,35 136,50 L138,64 L127,78 L113,78 L102,64 Z" fill="#eef6fb" stroke="#090512" stroke-width="2.4"/>
+          <!-- Cyan Eye Sockets -->
+          <polygon points="107,57 117,55 115,62 108,61" fill="#090512"/>
+          <polygon points="133,57 123,55 125,62 132,61" fill="#090512"/>
+          <circle cx="112" cy="58" r="2.5" fill="#38bdf8"/>
+          <circle cx="128" cy="58" r="2.5" fill="#38bdf8"/>
+          <line x1="115" y1="72" x2="125" y2="72" stroke="#090512" stroke-width="2"/>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'hell_gatekeeper_cerberus',
+    name: 'Hell Gatekeeper Cerberus',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Three-Headed Hound · Floor 25 / 85',
+    primaryColor: '#f97316',
+    secondaryColor: '#fed7aa',
+    boneColor: '#ebe2d5',
+    boneShadow: '#a38978',
+    hp: 360, atk: 46, spd: 90, rng: 26,
+    abilityTitle: '🔥 Tri-Skull Hellfire Breath & Pounce',
+    abilityDesc: 'Three-headed skeletal hellhound with charred ivory skulls, blazing orange eye sockets, exposed ribcage, and a barbed bone whip tail.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_fire" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#f97316" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="74" ry="15" fill="rgba(0,0,0,0.68)"/>
+        <ellipse cx="120" cy="218" rx="62" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="8 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="136" r="82" fill="url(#${id}_fire)"/>
+          <!-- Barbed Bone Tail -->
+          <path d="M164,132 Q196,104 202,76" fill="none" stroke="#ebe2d5" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="202,76 194,64 212,68" fill="#f97316" stroke="#090512" stroke-width="2"/>
+
+          <!-- Skeletal Hound Torso & Exposed Ribs -->
+          <ellipse cx="126" cy="136" rx="44" ry="24" fill="#29150c" stroke="#f97316" stroke-width="2.4"/>
+          <g stroke="#ebe2d5" stroke-width="4.5" stroke-linecap="round" fill="none">
+            <path d="M100,116 Q96,136 102,156"/>
+            <path d="M114,114 Q110,136 116,158"/>
+            <path d="M128,114 Q124,136 130,158"/>
+            <path d="M142,116 Q138,136 144,156"/>
+          </g>
+
+          <!-- 4 Jointed Skeletal Hound Legs -->
+          <g stroke="#090512" stroke-width="2.4" stroke-linecap="round">
+            <polyline points="92,150 80,180 86,214" fill="none" stroke="#090512" stroke-width="8"/>
+            <polyline points="92,150 80,180 86,214" fill="none" stroke="#ebe2d5" stroke-width="4.5"/>
+            <polyline points="106,154 98,184 104,216" fill="none" stroke="#090512" stroke-width="7"/>
+            <polyline points="106,154 98,184 104,216" fill="none" stroke="#cfc2b2" stroke-width="4"/>
+            <polyline points="148,150 162,180 156,214" fill="none" stroke="#090512" stroke-width="8"/>
+            <polyline points="148,150 162,180 156,214" fill="none" stroke="#ebe2d5" stroke-width="4.5"/>
+            <polyline points="160,148 174,178 168,216" fill="none" stroke="#090512" stroke-width="7"/>
+            <polyline points="160,148 174,178 168,216" fill="none" stroke="#cfc2b2" stroke-width="4"/>
+          </g>
+
+          <!-- THREE HOUND SKULLS -->
+          <!-- Left Skull -->
+          <g transform="translate(52, 92) rotate(-18)">
+            <path d="M0,0 L26,-6 L34,10 L18,22 L-4,16 Z" fill="#ebe2d5" stroke="#090512" stroke-width="2.2"/>
+            <circle cx="14" cy="4" r="3.5" fill="#090512"/><circle cx="14" cy="4" r="2" fill="#ff6b35"/>
+            <polygon points="2,14 6,21 10,15" fill="#fff"/>
+          </g>
+          <!-- Right Skull -->
+          <g transform="translate(96, 86) rotate(12)">
+            <path d="M0,0 L26,-6 L34,10 L18,22 L-4,16 Z" fill="#ebe2d5" stroke="#090512" stroke-width="2.2"/>
+            <circle cx="14" cy="4" r="3.5" fill="#090512"/><circle cx="14" cy="4" r="2" fill="#ff6b35"/>
+            <polygon points="2,14 6,21 10,15" fill="#fff"/>
+          </g>
+          <!-- Center Alpha Skull -->
+          <g transform="translate(68, 74)">
+            <path d="M0,4 C4,-12 32,-12 38,4 L44,18 L24,28 L-4,20 Z" fill="#ebe2d5" stroke="#090512" stroke-width="2.6"/>
+            <circle cx="14" cy="8" r="4.5" fill="#090512"/><circle cx="14" cy="8" r="2.5" fill="#ff9e00"/>
+            <circle cx="28" cy="8" r="4.5" fill="#090512"/><circle cx="28" cy="8" r="2.5" fill="#ff9e00"/>
+            <polygon points="4,20 8,28 12,21" fill="#fff"/>
+            <polygon points="22,20 26,28 30,21" fill="#fff"/>
+            ${tier.crown ? `<polygon points="8,-8 14,-20 21,-12 28,-20 34,-8" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+          </g>
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'high_orc_chieftain',
+    name: 'High Orc Chieftain',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Warlord Commander · Floor 45 / 90',
+    primaryColor: '#84cc16',
+    secondaryColor: '#d9f99d',
+    boneColor: '#e4decb',
+    boneShadow: '#93967a',
+    hp: 390, atk: 47, spd: 56, rng: 32,
+    abilityTitle: '🪓 Tusked Skull Warcry & Bone Greataxe',
+    abilityDesc: 'Massive skeletal orc chieftain sporting curved ivory tusks, lime-flame eye sockets, war-painted ribcage, and a double-headed bone-and-iron battleaxe.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#84cc16" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#84cc16" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="70" ry="15" fill="rgba(0,0,0,0.68)"/>
+        <ellipse cx="120" cy="218" rx="58" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="8 5"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="132" r="84" fill="url(#${id}_aura)"/>
+          <!-- Orc Bone Legs & Fur Boots -->
+          <rect x="88" y="148" width="13" height="42" rx="4" fill="#e4decb" stroke="#090512" stroke-width="2.5"/>
+          <rect x="84" y="186" width="21" height="28" rx="4" fill="#363d26" stroke="#84cc16" stroke-width="2"/>
+          <rect x="139" y="148" width="13" height="42" rx="4" fill="#e4decb" stroke="#090512" stroke-width="2.5"/>
+          <rect x="135" y="186" width="21" height="28" rx="4" fill="#363d26" stroke="#84cc16" stroke-width="2"/>
+
+          <!-- Pelvis & Ribcage -->
+          <polygon points="86,136 154,136 146,154 94,154" fill="#cfc8b4" stroke="#090512" stroke-width="2.4"/>
+          <path d="M82,80 L158,80 L148,138 L92,138 Z" fill="#1e2614" stroke="#84cc16" stroke-width="2.4"/>
+          <g stroke="#e4decb" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M88,92 Q120,100 152,92"/>
+            <path d="M90,106 Q120,114 150,106"/>
+            <path d="M94,120 Q120,128 146,120"/>
+          </g>
+
+          <!-- Bone Arms -->
+          <polyline points="82,88 58,116 62,150" fill="none" stroke="#090512" stroke-width="11" stroke-linecap="round"/>
+          <polyline points="82,88 58,116 62,150" fill="none" stroke="#e4decb" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="158,88 182,116 178,150" fill="none" stroke="#090512" stroke-width="11" stroke-linecap="round"/>
+          <polyline points="158,88 182,116 178,150" fill="none" stroke="#e4decb" stroke-width="6.5" stroke-linecap="round"/>
+
+          <!-- Double-Headed Bone & Iron Greataxe -->
+          <g transform="translate(178,148) rotate(16)">
+            <rect x="-3.5" y="-92" width="7" height="122" rx="3" fill="#4a3728" stroke="#090512" stroke-width="2.2"/>
+            <path d="M-4,-82 Q-34,-94 -30,-56 Q-14,-64 -4,-62 Z" fill="#e4decb" stroke="#090512" stroke-width="2.4"/>
+            <path d="M4,-82 Q34,-94 30,-56 Q14,-64 4,-62 Z" fill="#e4decb" stroke="#090512" stroke-width="2.4"/>
+            <path d="M-30,-56 L-24,-84" stroke="#84cc16" stroke-width="2.5"/>
+            <path d="M30,-56 L24,-84" stroke="#84cc16" stroke-width="2.5"/>
+          </g>
+
+          <!-- High Orc Skull with Prominent Curved Tusks -->
+          <path d="M100,50 C100,34 140,34 140,50 L144,68 L132,80 L108,80 L96,68 Z" fill="#e4decb" stroke="#090512" stroke-width="2.6"/>
+          <circle cx="110" cy="56" r="4.8" fill="#090512"/><circle cx="110" cy="56" r="2.6" fill="#a3e635"/>
+          <circle cx="130" cy="56" r="4.8" fill="#090512"/><circle cx="130" cy="56" r="2.6" fill="#a3e635"/>
+          <!-- Iconic Upward Curved Tusks -->
+          <path d="M104,74 Q90,68 92,54 Q98,66 108,70 Z" fill="#ffffff" stroke="#090512" stroke-width="2"/>
+          <path d="M136,74 Q150,68 148,54 Q142,66 132,70 Z" fill="#ffffff" stroke="#090512" stroke-width="2"/>
+          ${tier.crown ? `<polygon points="105,36 112,22 120,31 128,22 135,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'arch_lich_decay',
+    name: 'Arch-Lich Decay',
+    category: 'tower',
+    categoryLabel: 'Tower Monster',
+    role: 'Grand Sorcerer · Floor 60 / 95',
+    primaryColor: '#14b8a6',
+    secondaryColor: '#99f6e4',
+    boneColor: '#e8e4da',
+    boneShadow: '#8ba39e',
+    hp: 320, atk: 54, spd: 52, rng: 165,
+    abilityTitle: '☣️ Necrotic Ribcage Phylactery & Plague Nova',
+    abilityDesc: 'Floating ancient skeletal sorcerer in tattered teal-and-gold funerary robes, displaying an exposed emerald-glowing ribcage and a skull-topped phylactery staff.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#14b8a6" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="64" ry="14" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="52" ry="10" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="126" r="86" fill="url(#${id}_aura)"/>
+          <!-- Floating Tattered Lich Robes -->
+          <path d="M84,84 L62,202 L84,188 L102,206 L120,186 L138,206 L156,188 L178,202 L156,84 Z" fill="#0d2b2a" stroke="#14b8a6" stroke-width="2.4"/>
+          <path d="M96,88 L88,184 L120,172 L152,184 L144,88 Z" fill="#071919"/>
+
+          <!-- Exposed Ribcage & Spine Inside Open Robe -->
+          <rect x="116" y="88" width="8" height="58" rx="3" fill="#cfc8b8"/>
+          <g stroke="#e8e4da" stroke-width="4.2" stroke-linecap="round" fill="none">
+            <path d="M96,94 Q120,102 144,94"/>
+            <path d="M98,106 Q120,114 142,106"/>
+            <path d="M101,118 Q120,126 139,118"/>
+            <path d="M104,130 Q120,136 136,130"/>
+          </g>
+          <!-- Glowing Teal Soul Phylactery Orb in Chest -->
+          <circle cx="120" cy="110" r="8" fill="#2dd4bf" stroke="#090512" stroke-width="2"/>
+
+          <!-- Skeletal Hands & Phylactery Staff -->
+          <polyline points="86,92 66,118 76,136" fill="none" stroke="#e8e4da" stroke-width="5" stroke-linecap="round"/>
+          <polyline points="154,92 174,118 168,136" fill="none" stroke="#e8e4da" stroke-width="5" stroke-linecap="round"/>
+          <!-- Staff -->
+          <line x1="172" y1="42" x2="164" y2="208" stroke="#5c4738" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="172" cy="40" r="13" fill="#134e4a" stroke="#5eead4" stroke-width="2.4"/>
+          <circle cx="172" cy="40" r="6" fill="#99f6e4"/>
+
+          <!-- Hooded Lich Skull -->
+          <path d="M94,68 C92,34 148,34 146,68 L138,80 L102,80 Z" fill="#113836" stroke="#ffd166" stroke-width="2.2"/>
+          <path d="M104,54 C104,40 136,40 136,54 L134,72 L127,82 L113,82 L106,72 Z" fill="#e8e4da" stroke="#090512" stroke-width="2.4"/>
+          <circle cx="112" cy="60" r="4.5" fill="#090512"/><circle cx="112" cy="60" r="2.5" fill="#2dd4bf"/>
+          <circle cx="128" cy="60" r="4.5" fill="#090512"/><circle cx="128" cy="60" r="2.5" fill="#2dd4bf"/>
+          <line x1="114" y1="75" x2="126" y2="75" stroke="#090512" stroke-width="2"/>
+          ${tier.crown ? `<polygon points="105,36 112,22 120,31 128,22 135,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  /* --------------------------------------------------------------------------
+     CATEGORY 2: 5 SUMMONED ARMY UNITS (15 Tiered Variants)
+     -------------------------------------------------------------------------- */
+  {
+    id: 'shadow_soldier',
+    name: 'Shadow Soldier',
+    category: 'summon',
+    categoryLabel: 'Summoned Army',
+    role: 'Soul Infantry · Key [Q]',
+    primaryColor: '#38f8c4',
+    secondaryColor: '#a7f3d0',
+    boneColor: '#ece7dc',
+    boneShadow: '#8aa39b',
+    hp: 165, atk: 28, spd: 86, rng: 26,
+    abilityTitle: '💀 Arise Cleave & Soul-Cyan Bone Blade',
+    abilityDesc: 'Loyal undead infantry skeleton forged from ivory bone and black shadow-smoke, blazing with soul-cyan eye flames and a spectral broadsword.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#38f8c4" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#38f8c4" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="60" ry="14" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="48" ry="10" fill="none" stroke="${tier.ringColor}" stroke-width="2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="134" r="78" fill="url(#${id}_aura)"/>
+          <!-- Shadow Smoke Wisp Mantle -->
+          <path d="M88,84 L74,186 L102,174 L120,192 L138,174 L166,186 L152,84 Z" fill="#0d1b1e" stroke="#38f8c4" stroke-width="2"/>
+
+          <!-- Skeletal Femur & Tibia Legs -->
+          <line x1="104" y1="142" x2="98" y2="212" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <line x1="104" y1="142" x2="98" y2="212" stroke="#ece7dc" stroke-width="5" stroke-linecap="round"/>
+          <line x1="136" y1="142" x2="142" y2="212" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <line x1="136" y1="142" x2="142" y2="212" stroke="#ece7dc" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- Pelvis, Spine & Ribcage -->
+          <polygon points="96,134 144,134 138,148 102,148" fill="#d4cfc4" stroke="#090512" stroke-width="2.2"/>
+          <rect x="116" y="88" width="8" height="48" rx="3" fill="#cfc9bc"/>
+          <g stroke="#ece7dc" stroke-width="4.5" stroke-linecap="round" fill="none">
+            <path d="M94,92 Q120,99 146,92"/>
+            <path d="M96,104 Q120,111 144,104"/>
+            <path d="M99,116 Q120,123 141,116"/>
+          </g>
+
+          <!-- Bone Arms -->
+          <polyline points="90,90 68,118 74,146" fill="none" stroke="#ece7dc" stroke-width="5.2" stroke-linecap="round"/>
+          <polyline points="150,90 172,118 168,146" fill="none" stroke="#ece7dc" stroke-width="5.2" stroke-linecap="round"/>
+
+          <!-- Soul-Cyan Broadsword -->
+          <g transform="translate(168,146) rotate(22)">
+            <polygon points="-6,-10 0,-94 6,-10" fill="#a7f3d0" stroke="#090512" stroke-width="2.2"/>
+            <line x1="0" y1="-14" x2="0" y2="-82" stroke="#38f8c4" stroke-width="2"/>
+            <rect x="-14" y="-12" width="28" height="5" rx="2" fill="#134e4a" stroke="#38f8c4" stroke-width="1.8"/>
+            <rect x="-3" y="-7" width="6" height="18" fill="#090512"/>
+          </g>
+
+          <!-- Shadow Soldier Skull -->
+          <path d="M103,52 C103,36 137,36 137,52 L139,66 L130,78 L110,78 L101,66 Z" fill="#ece7dc" stroke="#090512" stroke-width="2.5"/>
+          <circle cx="111" cy="58" r="4.6" fill="#090512"/><circle cx="111" cy="58" r="2.6" fill="#38f8c4"/>
+          <circle cx="129" cy="58" r="4.6" fill="#090512"/><circle cx="129" cy="58" r="2.6" fill="#38f8c4"/>
+          <polygon points="120,63 117,69 123,69" fill="#090512"/>
+          <line x1="112" y1="73" x2="128" y2="73" stroke="#090512" stroke-width="2"/>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'shadow_archer',
+    name: 'Shadow Archer',
+    category: 'summon',
+    categoryLabel: 'Summoned Army',
+    role: 'Spectral Marksman · Key [R]',
+    primaryColor: '#38bdf8',
+    secondaryColor: '#7dd3fc',
+    boneColor: '#ece7dc',
+    boneShadow: '#8fa3b0',
+    hp: 135, atk: 32, spd: 82, rng: 175,
+    abilityTitle: '🏹 Soul-Piercing Bone Longbow Volley',
+    abilityDesc: 'Hooded skeletal ranger with exposed ribcage, shoulder bone-quiver, and a recurve bone bow firing ionized cyan soul arrows.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="60" ry="14" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="48" ry="10" fill="none" stroke="${tier.ringColor}" stroke-width="2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="134" r="78" fill="url(#${id}_aura)"/>
+          <!-- Quiver of Soul Arrows on Back -->
+          <rect x="82" y="72" width="12" height="48" rx="4" transform="rotate(-24 88 96)" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="76" y1="68" x2="72" y2="56" stroke="#38f8c4" stroke-width="2.5"/>
+          <line x1="82" y1="66" x2="79" y2="54" stroke="#38f8c4" stroke-width="2.5"/>
+
+          <!-- Ranger Cape -->
+          <path d="M90,84 L74,194 L120,180 L166,194 L150,84 Z" fill="#0f2133" stroke="#38bdf8" stroke-width="2"/>
+
+          <!-- Skeletal Legs -->
+          <line x1="104" y1="142" x2="96" y2="212" stroke="#ece7dc" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="136" y1="142" x2="144" y2="212" stroke="#ece7dc" stroke-width="5.5" stroke-linecap="round"/>
+
+          <!-- Pelvis & Ribcage -->
+          <polygon points="96,134 144,134 138,148 102,148" fill="#d4cfc4" stroke="#090512" stroke-width="2.2"/>
+          <g stroke="#ece7dc" stroke-width="4.2" stroke-linecap="round" fill="none">
+            <path d="M96,92 Q120,99 144,92"/>
+            <path d="M98,104 Q120,111 142,104"/>
+            <path d="M100,116 Q120,123 140,116"/>
+          </g>
+
+          <!-- Bow Arm Extended & Bone Recurve Bow -->
+          <polyline points="146,92 174,108 184,108" fill="none" stroke="#ece7dc" stroke-width="5" stroke-linecap="round"/>
+          <polyline points="94,92 118,112 146,108" fill="none" stroke="#ece7dc" stroke-width="5" stroke-linecap="round"/>
+          <path d="M174,56 Q204,108 174,160" fill="none" stroke="#ece7dc" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M174,56 Q204,108 174,160" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <!-- Bowstring & Glowing Soul Arrow -->
+          <polyline points="174,56 146,108 174,160" fill="none" stroke="#bae6fd" stroke-width="1.5"/>
+          <line x1="144" y1="108" x2="206" y2="108" stroke="#38f8c4" stroke-width="3"/>
+          <polygon points="214,108 202,103 202,113" fill="#38f8c4"/>
+
+          <!-- Hooded Archer Skull -->
+          <path d="M96,68 C96,38 144,38 144,68 L136,78 L104,78 Z" fill="#16324f" stroke="#38bdf8" stroke-width="2.2"/>
+          <path d="M104,54 C104,40 136,40 136,54 L134,70 L127,79 L113,79 L106,70 Z" fill="#ece7dc" stroke="#090512" stroke-width="2.4"/>
+          <circle cx="112" cy="59" r="4.2" fill="#090512"/><circle cx="112" cy="59" r="2.4" fill="#38bdf8"/>
+          <circle cx="128" cy="59" r="4.2" fill="#090512"/><circle cx="128" cy="59" r="2.4" fill="#38bdf8"/>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'arachne_weaver',
+    name: 'Arachne Weaver',
+    category: 'summon',
+    categoryLabel: 'Summoned Army',
+    role: 'Web Controller · Key [E]',
+    primaryColor: '#c084fc',
+    secondaryColor: '#f3e8ff',
+    boneColor: '#ede6f2',
+    boneShadow: '#9a8ca8',
+    hp: 210, atk: 34, spd: 78, rng: 145,
+    abilityTitle: '🕸️ Ossified Web Snare & Venom Fang Strike',
+    abilityDesc: 'Half-skeleton, half-arachnid broodmistress with an upper ivory ribcage and horned skull grafted onto a bone-ribbed spider abdomen, spinning glowing violet web nets.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#c084fc" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="74" ry="15" fill="rgba(0,0,0,0.68)"/>
+        <ellipse cx="120" cy="218" rx="62" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="134" r="84" fill="url(#${id}_aura)"/>
+
+          <!-- Ossified Spider Abdomen with Violet Hourglass Rune -->
+          <ellipse cx="120" cy="152" rx="38" ry="26" fill="#231236" stroke="#c084fc" stroke-width="2.6"/>
+          <path d="M90,144 Q120,156 150,144 M92,160 Q120,170 148,160" stroke="#ede6f2" stroke-width="3.2" fill="none"/>
+          <polygon points="120,140 128,152 120,164 112,152" fill="#e879f9"/>
+
+          <!-- 6 Jointed Skeletal Spider Legs -->
+          <g fill="none" stroke-linecap="round">
+            <polyline points="92,144 58,128 46,210" stroke="#090512" stroke-width="8"/>
+            <polyline points="92,144 58,128 46,210" stroke="#ede6f2" stroke-width="4.5"/>
+            <polyline points="88,154 50,154 62,216" stroke="#090512" stroke-width="8"/>
+            <polyline points="88,154 50,154 62,216" stroke="#ede6f2" stroke-width="4.5"/>
+            <polyline points="96,164 68,176 78,218" stroke="#090512" stroke-width="7"/>
+            <polyline points="96,164 68,176 78,218" stroke="#d4c8e0" stroke-width="4"/>
+
+            <polyline points="148,144 182,128 194,210" stroke="#090512" stroke-width="8"/>
+            <polyline points="148,144 182,128 194,210" stroke="#ede6f2" stroke-width="4.5"/>
+            <polyline points="152,154 190,154 178,216" stroke="#090512" stroke-width="8"/>
+            <polyline points="152,154 190,154 178,216" stroke="#ede6f2" stroke-width="4.5"/>
+            <polyline points="144,164 172,176 162,218" stroke="#090512" stroke-width="7"/>
+            <polyline points="144,164 172,176 162,218" stroke="#d4c8e0" stroke-width="4"/>
+          </g>
+
+          <!-- Upper Skeletal Torso & Ribcage -->
+          <path d="M98,82 L142,82 L136,128 L104,128 Z" fill="#180c26" stroke="#c084fc" stroke-width="2.2"/>
+          <g stroke="#ede6f2" stroke-width="3.8" stroke-linecap="round" fill="none">
+            <path d="M102,92 Q120,98 138,92"/>
+            <path d="M104,104 Q120,110 136,104"/>
+            <path d="M106,116 Q120,122 134,116"/>
+          </g>
+
+          <!-- Bone Arms Spinning Violet Silk Web -->
+          <polyline points="96,88 74,104 66,94" fill="none" stroke="#ede6f2" stroke-width="4.5" stroke-linecap="round"/>
+          <polyline points="144,88 166,104 176,92" fill="none" stroke="#ede6f2" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Glowing Web Net in Right Hand -->
+          <g transform="translate(178,88)">
+            <circle cx="0" cy="0" r="22" fill="none" stroke="#e879f9" stroke-width="1.6"/>
+            <circle cx="0" cy="0" r="12" fill="none" stroke="#c084fc" stroke-width="1.4"/>
+            <line x1="-22" y1="0" x2="22" y2="0" stroke="#e879f9" stroke-width="1.2"/>
+            <line x1="0" y1="-22" x2="0" y2="22" stroke="#e879f9" stroke-width="1.2"/>
+            <line x1="-15" y1="-15" x2="15" y2="15" stroke="#e879f9" stroke-width="1.2"/>
+            <line x1="15" y1="-15" x2="-15" y2="15" stroke="#e879f9" stroke-width="1.2"/>
+          </g>
+
+          <!-- Arachne Skull with Crowned Chitin Crest -->
+          <path d="M105,50 C105,36 135,36 135,50 L137,65 L127,76 L113,76 L103,65 Z" fill="#ede6f2" stroke="#090512" stroke-width="2.4"/>
+          <!-- Multiple Spider Eye Dots on Forehead -->
+          <circle cx="112" cy="56" r="4" fill="#090512"/><circle cx="112" cy="56" r="2.2" fill="#e879f9"/>
+          <circle cx="128" cy="56" r="4" fill="#090512"/><circle cx="128" cy="56" r="2.2" fill="#e879f9"/>
+          <circle cx="116" cy="48" r="1.8" fill="#e879f9"/>
+          <circle cx="124" cy="48" r="1.8" fill="#e879f9"/>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'tomb_mummy',
+    name: 'Tomb Mummy',
+    category: 'summon',
+    categoryLabel: 'Summoned Army',
+    role: 'Curse Brawler · Key [T]',
+    primaryColor: '#10b981',
+    secondaryColor: '#fde047',
+    boneColor: '#e6dec8',
+    boneShadow: '#9e9274',
+    hp: 245, atk: 33, spd: 68, rng: 48,
+    abilityTitle: '🧻 Bandage Lashing & Scarab Soul Curse',
+    abilityDesc: 'Ancient pharaonic skeleton wrapped in frayed funerary linen bandages that expose its skull, ribs, and bone limbs while whipping emerald-cursed linen tendrils.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="62" ry="14" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="50" ry="10" fill="none" stroke="${tier.ringColor}" stroke-width="2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="134" r="80" fill="url(#${id}_aura)"/>
+          <!-- Whipping Cursed Linen Bandages -->
+          <path d="M74,116 Q36,102 28,132 Q48,144 66,136" fill="none" stroke="#d6ccb2" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M166,116 Q204,102 212,132 Q192,144 174,136" fill="none" stroke="#d6ccb2" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M28,132 L20,142 M212,132 L220,142" stroke="#34d399" stroke-width="3"/>
+
+          <!-- Bandaged Skeletal Legs -->
+          <line x1="104" y1="142" x2="98" y2="212" stroke="#e6dec8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="136" y1="142" x2="142" y2="212" stroke="#e6dec8" stroke-width="7" stroke-linecap="round"/>
+          <path d="M98,162 L106,166 M96,184 L104,188 M134,162 L142,166 M136,184 L144,188" stroke="#8c7f62" stroke-width="2.5"/>
+
+          <!-- Pelvis & Exposed Ribcage Wrapped in Straps -->
+          <polygon points="96,134 144,134 138,148 102,148" fill="#cfc5ab" stroke="#090512" stroke-width="2.2"/>
+          <g stroke="#e6dec8" stroke-width="4.8" stroke-linecap="round" fill="none">
+            <path d="M94,92 Q120,99 146,92"/>
+            <path d="M96,104 Q120,111 144,104"/>
+            <path d="M99,116 Q120,123 141,116"/>
+          </g>
+          <!-- Crossed Bandage Straps & Gold Scarab -->
+          <line x1="94" y1="86" x2="144" y2="128" stroke="#c9be9f" stroke-width="5"/>
+          <line x1="146" y1="86" x2="96" y2="128" stroke="#c9be9f" stroke-width="5"/>
+          <circle cx="120" cy="107" r="7" fill="#10b981" stroke="#ffd166" stroke-width="2"/>
+
+          <!-- Bandaged Skeletal Arms -->
+          <polyline points="90,90 66,118 72,148" fill="none" stroke="#e6dec8" stroke-width="6" stroke-linecap="round"/>
+          <polyline points="150,90 174,118 168,148" fill="none" stroke="#e6dec8" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Bandage-Wrapped Skull with Emerald Eye Glow -->
+          <path d="M103,52 C103,36 137,36 137,52 L139,66 L130,78 L110,78 L101,66 Z" fill="#e6dec8" stroke="#090512" stroke-width="2.5"/>
+          <path d="M102,46 L138,49 M101,67 L139,65" stroke="#b5a98a" stroke-width="4.5"/>
+          <circle cx="111" cy="58" r="4.5" fill="#090512"/><circle cx="111" cy="58" r="2.6" fill="#34d399"/>
+          <circle cx="129" cy="58" r="4.5" fill="#090512"/><circle cx="129" cy="58" r="2.6" fill="#34d399"/>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'dread_werewolf',
+    name: 'Dread Werewolf',
+    category: 'summon',
+    categoryLabel: 'Summoned Army',
+    role: 'Crit Flanker · Key [W]',
+    primaryColor: '#fb7185',
+    secondaryColor: '#fecdd3',
+    boneColor: '#ebe4da',
+    boneShadow: '#9e8f94',
+    hp: 185, atk: 36, spd: 122, rng: 24,
+    abilityTitle: '🐺 Rending Bone-Claw Crit & Blood Howl',
+    abilityDesc: 'Hunched lupine skeleton with an elongated fanged wolf skull, crimson eye sockets, arched spine with dorsal bone spikes, and razor-clawed skeletal forelimbs.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#fb7185" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="68" ry="15" fill="rgba(0,0,0,0.65)"/>
+        <ellipse cx="120" cy="218" rx="56" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2" stroke-dasharray="6 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="134" r="82" fill="url(#${id}_aura)"/>
+          <!-- Skeletal Wolf Tail -->
+          <path d="M148,144 Q182,136 196,112" fill="none" stroke="#ebe4da" stroke-width="4.5" stroke-linecap="round"/>
+
+          <!-- Digitigrade Hind Bone Legs -->
+          <polyline points="96,144 82,174 96,192 88,214" fill="none" stroke="#090512" stroke-width="8.5" stroke-linecap="round"/>
+          <polyline points="96,144 82,174 96,192 88,214" fill="none" stroke="#ebe4da" stroke-width="4.8" stroke-linecap="round"/>
+          <polyline points="140,144 154,174 140,192 148,214" fill="none" stroke="#090512" stroke-width="8.5" stroke-linecap="round"/>
+          <polyline points="140,144 154,174 140,192 148,214" fill="none" stroke="#ebe4da" stroke-width="4.8" stroke-linecap="round"/>
+
+          <!-- Hunched Ribcage & Dorsal Spine Spikes -->
+          <path d="M88,88 L152,92 L144,144 L94,144 Z" fill="#211017" stroke="#fb7185" stroke-width="2.2"/>
+          <g stroke="#ebe4da" stroke-width="4.8" stroke-linecap="round" fill="none">
+            <path d="M94,98 Q120,106 146,98"/>
+            <path d="M96,111 Q120,119 144,111"/>
+            <path d="M98,124 Q120,132 142,124"/>
+          </g>
+          <polygon points="104,84 108,68 114,84" fill="#ebe4da" stroke="#090512" stroke-width="1.8"/>
+          <polygon points="126,84 132,68 136,84" fill="#ebe4da" stroke="#090512" stroke-width="1.8"/>
+
+          <!-- Long Clawed Forearms -->
+          <polyline points="88,94 60,126 66,162" fill="none" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <polyline points="88,94 60,126 66,162" fill="none" stroke="#ebe4da" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60,162 L54,176 M66,162 L64,178 M72,162 L74,176" stroke="#fb7185" stroke-width="2.6" stroke-linecap="round"/>
+
+          <polyline points="152,94 180,126 174,162" fill="none" stroke="#090512" stroke-width="9" stroke-linecap="round"/>
+          <polyline points="152,94 180,126 174,162" fill="none" stroke="#ebe4da" stroke-width="5" stroke-linecap="round"/>
+          <path d="M168,162 L166,176 M174,162 L176,178 M180,162 L186,176" stroke="#fb7185" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- Elongated Fanged Wolf Skull -->
+          <path d="M100,56 L104,34 L112,48 L128,48 L136,34 L140,56 L132,78 L108,78 Z" fill="#ebe4da" stroke="#090512" stroke-width="2.5"/>
+          <circle cx="111" cy="58" r="4.2" fill="#090512"/><circle cx="111" cy="58" r="2.4" fill="#ff2a55"/>
+          <circle cx="129" cy="58" r="4.2" fill="#090512"/><circle cx="129" cy="58" r="2.4" fill="#ff2a55"/>
+          <!-- Snout & Fangs -->
+          <polygon points="113,66 127,66 124,84 116,84" fill="#d9cfc3" stroke="#090512" stroke-width="2"/>
+          <polygon points="114,78 117,87 120,78" fill="#ffffff"/>
+          <polygon points="120,78 123,87 126,78" fill="#ffffff"/>
+          ${tier.crown ? `<polygon points="106,36 113,22 120,31 127,22 134,36" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  /* --------------------------------------------------------------------------
+     CATEGORY 3: 3 WAVE & FLOOR 100 BOSS UNITS (9 Tiered Variants)
+     -------------------------------------------------------------------------- */
+  {
+    id: 'dire_wolverine',
+    name: 'Dire Wolverine',
+    category: 'boss',
+    categoryLabel: 'Wave & Boss Unit',
+    role: 'Feral Wave Rusher · Floors 15–95',
+    primaryColor: '#f59e0b',
+    secondaryColor: '#fde68a',
+    boneColor: '#ebe3d3',
+    boneShadow: '#9e8e74',
+    hp: 380, atk: 48, spd: 112, rng: 28,
+    abilityTitle: '🐾 Amber Adamantine Bone-Claws & Frenzy',
+    abilityDesc: 'Low-slung ferocious skeletal beast with a broad fanged badger-skull, amber-blazing eye sockets, heavy ribcage, and triple-bladed amber bone claws.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="74" ry="15" fill="rgba(0,0,0,0.68)"/>
+        <ellipse cx="120" cy="218" rx="62" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="8 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="142" r="82" fill="url(#${id}_aura)"/>
+          <!-- Low-Slung Skeletal Wolverine Body & Ribs -->
+          <ellipse cx="124" cy="142" rx="48" ry="26" fill="#261909" stroke="#f59e0b" stroke-width="2.6"/>
+          <g stroke="#ebe3d3" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M96,120 Q92,142 98,164"/>
+            <path d="M112,118 Q108,142 114,166"/>
+            <path d="M128,118 Q124,142 130,166"/>
+            <path d="M144,120 Q140,142 146,164"/>
+          </g>
+          <!-- Spine Ridge Spikes -->
+          <polygon points="106,116 112,102 118,116" fill="#ebe3d3" stroke="#090512" stroke-width="1.8"/>
+          <polygon points="124,116 130,102 136,116" fill="#ebe3d3" stroke="#090512" stroke-width="1.8"/>
+
+          <!-- Muscular Bone Limbs & Triple Amber Claws -->
+          <polyline points="88,154 70,184 64,212" fill="none" stroke="#ebe3d3" stroke-width="7" stroke-linecap="round"/>
+          <path d="M56,214 L44,204 M62,216 L50,212 M68,216 L58,218" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+
+          <polyline points="154,154 172,184 178,212" fill="none" stroke="#ebe3d3" stroke-width="7" stroke-linecap="round"/>
+          <path d="M172,216 L184,218 M178,216 L190,212 M184,214 L196,204" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+
+          <!-- Broad Fanged Wolverine Skull -->
+          <path d="M56,124 C56,104 94,104 96,124 L98,144 L82,154 L62,152 L52,138 Z" fill="#ebe3d3" stroke="#090512" stroke-width="2.6"/>
+          <circle cx="68" cy="126" r="4.5" fill="#090512"/><circle cx="68" cy="126" r="2.5" fill="#fbbf24"/>
+          <circle cx="84" cy="126" r="4.5" fill="#090512"/><circle cx="84" cy="126" r="2.5" fill="#fbbf24"/>
+          <polygon points="64,146 68,156 72,146" fill="#ffffff"/>
+          <polygon points="78,146 82,156 86,146" fill="#ffffff"/>
+          ${tier.crown ? `<polygon points="62,104 69,90 76,99 83,90 90,104" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'abyssal_wyvern',
+    name: 'Abyssal Wyvern',
+    category: 'boss',
+    categoryLabel: 'Wave & Boss Unit',
+    role: 'Sky Raid Boss · Floors 50 / 80',
+    primaryColor: '#8b5cf6',
+    secondaryColor: '#ddd6fe',
+    boneColor: '#ebe5f2',
+    boneShadow: '#9385a6',
+    hp: 490, atk: 56, spd: 88, rng: 145,
+    abilityTitle: '🐉 Skeletal Wing Gale & Void-Flame Breath',
+    abilityDesc: 'Winged draconic skeleton with wide violet membrane wings stretched over articulated bone finger-spars, horned dragon skull, ribcage, and barbed bone tail.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_aura" cx="50%" cy="48%" r="52%">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="${tier.glowOpacity}"/>
+            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="74" ry="15" fill="rgba(0,0,0,0.68)"/>
+        <ellipse cx="120" cy="218" rx="62" ry="11" fill="none" stroke="${tier.ringColor}" stroke-width="2.2" stroke-dasharray="8 4"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="120" r="88" fill="url(#${id}_aura)"/>
+
+          <!-- Articulated Bone Wings with Violet Membranes -->
+          <!-- Left Wing -->
+          <path d="M104,96 L32,48 L22,114 L56,104 L76,120 L102,112 Z" fill="#4c1d95" fill-opacity="0.72" stroke="#a78bfa" stroke-width="2"/>
+          <polyline points="104,96 58,64 32,48" fill="none" stroke="#ebe5f2" stroke-width="5" stroke-linecap="round"/>
+          <line x1="58" y1="64" x2="22" y2="114" stroke="#ebe5f2" stroke-width="3"/>
+          <line x1="58" y1="64" x2="56" y2="104" stroke="#ebe5f2" stroke-width="2.5"/>
+          <!-- Right Wing -->
+          <path d="M136,96 L208,48 L218,114 L184,104 L164,120 L138,112 Z" fill="#4c1d95" fill-opacity="0.72" stroke="#a78bfa" stroke-width="2"/>
+          <polyline points="136,96 182,64 208,48" fill="none" stroke="#ebe5f2" stroke-width="5" stroke-linecap="round"/>
+          <line x1="182" y1="64" x2="218" y2="114" stroke="#ebe5f2" stroke-width="3"/>
+          <line x1="182" y1="64" x2="184" y2="104" stroke="#ebe5f2" stroke-width="2.5"/>
+
+          <!-- Skeletal Serpentine Tail -->
+          <path d="M120,148 Q154,174 178,196 L192,188 L182,208 L168,200" fill="none" stroke="#ebe5f2" stroke-width="5.5" stroke-linecap="round"/>
+
+          <!-- Wyvern Ribcage & Taloned Bone Legs -->
+          <ellipse cx="120" cy="124" rx="22" ry="28" fill="#1e1035" stroke="#8b5cf6" stroke-width="2.4"/>
+          <g stroke="#ebe5f2" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M102,108 Q120,114 138,108"/>
+            <path d="M102,120 Q120,126 138,120"/>
+            <path d="M104,132 Q120,138 136,132"/>
+          </g>
+          <polyline points="104,146 88,180 82,212" fill="none" stroke="#ebe5f2" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="136,146 152,180 158,212" fill="none" stroke="#ebe5f2" stroke-width="5.5" stroke-linecap="round"/>
+
+          <!-- Horned Dragon Skull & Neck Vertebrae -->
+          <rect x="115" y="74" width="10" height="24" rx="3" fill="#d8cee6" stroke="#090512" stroke-width="2"/>
+          <path d="M104,54 L92,32 L108,46 L132,46 L148,32 L136,54 L132,76 L108,76 Z" fill="#ebe5f2" stroke="#090512" stroke-width="2.6"/>
+          <circle cx="112" cy="58" r="4.2" fill="#090512"/><circle cx="112" cy="58" r="2.4" fill="#c084fc"/>
+          <circle cx="128" cy="58" r="4.2" fill="#090512"/><circle cx="128" cy="58" r="2.4" fill="#c084fc"/>
+          <polygon points="112,74 115,82 118,74" fill="#fff"/>
+          <polygon points="122,74 125,82 128,74" fill="#fff"/>
+          ${tier.crown ? `<polygon points="106,42 113,28 120,37 127,28 134,42" fill="#ffd166" stroke="#090512" stroke-width="2"/>` : ''}
+        </g>
+      </svg>
+    `
+  },
+
+  {
+    id: 'aurelia_golden_dragon',
+    name: 'Aurelia Golden Sovereign Dragon',
+    category: 'boss',
+    categoryLabel: 'Floor 100 Final Boss',
+    role: 'Monarch Sovereign · Floor 100',
+    primaryColor: '#ffd166',
+    secondaryColor: '#fef08a',
+    boneColor: '#fffbeb',
+    boneShadow: '#d4af37',
+    hp: 950, atk: 78, spd: 84, rng: 185,
+    abilityTitle: '👑 Solar Bone-Flare Breath & Sovereign Cataclysm',
+    abilityDesc: 'Floor 100 Celestial Undead Dragon Sovereign—gilded ivory skull crowned with solar horns, radiant golden wing-ribs, star-core ribcage, and celestial flame aura.',
+    buildSvg: (id, tier) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <defs>
+          <radialGradient id="${id}_solar" cx="50%" cy="48%" r="54%">
+            <stop offset="0%" stop-color="#ffd166" stop-opacity="${Math.min(1, tier.glowOpacity + 0.15)}"/>
+            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="218" rx="80" ry="16" fill="rgba(0,0,0,0.72)"/>
+        <ellipse cx="120" cy="218" rx="68" ry="12" fill="none" stroke="${tier.ringColor}" stroke-width="2.6" stroke-dasharray="10 5"/>
+        <g transform="translate(120,218) scale(${tier.scale}) translate(-120,-218)">
+          <circle cx="120" cy="118" r="94" fill="url(#${id}_solar)"/>
+          <!-- Celestial Halo Behind Dragon Skull -->
+          <circle cx="120" cy="56" r="30" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="5 4"/>
+
+          <!-- Radiant Golden Skeletal Wings -->
+          <path d="M102,94 L20,36 L14,116 L52,104 L74,124 L100,112 Z" fill="#f59e0b" fill-opacity="0.45" stroke="#ffd166" stroke-width="2.4"/>
+          <polyline points="102,94 52,56 20,36" fill="none" stroke="#fffbeb" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="52" y1="56" x2="14" y2="116" stroke="#ffd166" stroke-width="3.2"/>
+          <line x1="52" y1="56" x2="52" y2="104" stroke="#fffbeb" stroke-width="2.6"/>
+
+          <path d="M138,94 L220,36 L226,116 L188,104 L166,124 L140,112 Z" fill="#f59e0b" fill-opacity="0.45" stroke="#ffd166" stroke-width="2.4"/>
+          <polyline points="138,94 188,56 220,36" fill="none" stroke="#fffbeb" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="188" y1="56" x2="226" y2="116" stroke="#ffd166" stroke-width="3.2"/>
+          <line x1="188" y1="56" x2="188" y2="104" stroke="#fffbeb" stroke-width="2.6"/>
+
+          <!-- Gilded Skeletal Dragon Tail -->
+          <path d="M120,152 Q162,178 194,196 L208,186 L196,208 L180,200" fill="none" stroke="#fffbeb" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Sovereign Ribcage & Solar Heart Core -->
+          <ellipse cx="120" cy="126" rx="25" ry="30" fill="#291d07" stroke="#ffd166" stroke-width="2.6"/>
+          <circle cx="120" cy="124" r="10" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+          <g stroke="#fffbeb" stroke-width="4.5" stroke-linecap="round" fill="none">
+            <path d="M98,108 Q120,115 142,108"/>
+            <path d="M98,122 Q120,129 142,122"/>
+            <path d="M102,136 Q120,143 138,136"/>
+          </g>
+
+          <!-- Gilded Taloned Legs -->
+          <polyline points="102,150 86,184 80,214" fill="none" stroke="#fffbeb" stroke-width="6" stroke-linecap="round"/>
+          <polyline points="138,150 154,184 160,214" fill="none" stroke="#fffbeb" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Crowned Sovereign Dragon Skull -->
+          <rect x="114" y="74" width="12" height="24" rx="3" fill="#fef08a" stroke="#090512" stroke-width="2"/>
+          <path d="M100,52 L84,24 L106,44 L134,44 L156,24 L140,52 L134,76 L106,76 Z" fill="#fffbeb" stroke="#090512" stroke-width="2.8"/>
+          <circle cx="111" cy="56" r="4.5" fill="#090512"/><circle cx="111" cy="56" r="2.6" fill="#ffd166"/>
+          <circle cx="129" cy="56" r="4.5" fill="#090512"/><circle cx="129" cy="56" r="2.6" fill="#ffd166"/>
+          <polygon points="110,74 114,83 118,74" fill="#ffd166"/>
+          <polygon points="122,74 126,83 130,74" fill="#ffd166"/>
+          <!-- Sovereign Monarch Crown -->
+          <polygon points="104,42 111,24 120,35 129,24 136,42" fill="#ffd166" stroke="#090512" stroke-width="2.2"/>
+        </g>
+      </svg>
+    `
+  }
+];
+
+
+
+const BESTIARY_MAP = Object.fromEntries(BESTIARY_CLASSES.map(c => [c.id, c]));
+const svgSpriteCache = new Map();
+const svgDataUrlCache = new Map();
+const floorPatternCache = new Map();
+
+function getBestiarySvgMarkup(classId, tierKey='medium') {
+  const cls = BESTIARY_MAP[classId] || BESTIARY_MAP['shadow_soldier'];
+  const tier = TIERS[tierKey] || TIERS.medium;
+  const uid = `${classId}_${tierKey}`;
+  return cls.buildSvg(uid, tier);
+}
+
+function getBestiaryImage(classId, tierKey='medium') {
+  const key = `${classId}_${tierKey}`;
+  if (svgSpriteCache.has(key)) return svgSpriteCache.get(key);
+  const markup = getBestiarySvgMarkup(classId, tierKey);
+  const blob = new Blob([markup], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.src = url;
+  svgSpriteCache.set(key, img);
+  return img;
+}
+
+function getBestiaryDataUrl(classId, tierKey='medium') {
+  const key = `${classId}_${tierKey}`;
+  if (svgDataUrlCache.has(key)) return svgDataUrlCache.get(key);
+  const markup = getBestiarySvgMarkup(classId, tierKey);
+  const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+  svgDataUrlCache.set(key, dataUrl);
+  return dataUrl;
+}
+
+function compileDiabloTextures(ctxRef) {
+  if (floorPatternCache.size > 0) return;
+  VECTOR_TEXTURES.forEach(tex => {
+    const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">${tex.patternInner}</svg>`;
+    const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const off = document.createElement('canvas');
+      off.width = 160;
+      off.height = 160;
+      off.getContext('2d').drawImage(img, 0, 0, 160, 160);
+      floorPatternCache.set(tex.id, ctxRef.createPattern(off, 'repeat'));
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+}
+
+function prewarmBestiarySprites() {
+  BESTIARY_CLASSES.forEach(cls => {
+    ['small', 'medium', 'boss'].forEach(tKey => getBestiaryImage(cls.id, tKey));
+  });
+}
 
 /* ============================================================================
    2. PERSISTENT SAVE STATE
@@ -881,11 +2536,14 @@ function buildFloor(floorNum, inTitleMode=false){
     const mult = boss ? 3.2 : (isElite ? 1.85 : 1);
     const hp = Math.round(def.hp * scale * mult);
     const dmg = Math.round(def.dmg * (1 + (floorNum - 1)*0.15) * (boss ? 1.55 : (isElite ? 1.28 : 1)));
+    const tierKey = boss ? 'boss' : ((isElite || def.role === 'commander') ? 'medium' : 'small');
     enemies.push({
       name: customName || (isElite ? `Vault ${def.name}` : def.name),
       role: boss ? 'boss' : def.role,
       shape: def.shape,
       gearType: def.gear,
+      svgId: def.svgId || 'shadow_soldier',
+      tierKey,
       col: isElite ? '#c084fc' : def.col,
       hp, maxHp: hp, dmg,
       sp: def.sp,
@@ -946,7 +2604,7 @@ function buildFloor(floorNum, inTitleMode=false){
 
   const bossRoom = rooms.find(r => r.type === 'boss');
   const bossSq = 999;
-  spawnFoe({ name:world.boss, role:'boss', shape:world.bShape, gear:'spikes', col:world.bCol, hp:130, dmg:16, sp:38, range:28 }, bossRoom.cx, bossRoom.cy - 2, bossSq, true, world.boss);
+  spawnFoe({ name:world.boss, role:'boss', shape:world.bShape, gear:'spikes', svgId:world.bossSvg || 'shadow_commander', col:world.bCol, hp:130, dmg:16, sp:38, range:28 }, bossRoom.cx, bossRoom.cy - 2, bossSq, true, world.boss);
   spawnFoe(world.mobs[0], bossRoom.cx - 3, bossRoom.cy + 1, bossSq);
   spawnFoe(world.mobs[0], bossRoom.cx + 3, bossRoom.cy + 1, bossSq);
   spawnFoe(world.mobs[1], bossRoom.cx - 4, bossRoom.cy - 2, bossSq);
@@ -1673,13 +3331,10 @@ function attachRailInteractions(btn, getInfoFn, onActivateFn){
   btn.addEventListener('pointercancel', ()=>{ clearTimeout(tooltipTimer); hideInspectTooltip(); });
 }
 
-function makePortrait(shape, col, crown=false){
-  const c = document.createElement('canvas'); c.width = c.height = 110;
-  const main = ctx;
-  ctx = c.getContext('2d');
-  drawUndead(shape, 55, 78, 24, 0, col, crown);
-  ctx = main;
-  return c.toDataURL();
+function makePortrait(shape, col, crown=false, summonKey='bone'){
+  const def = CFG.summons[summonKey] || CFG.summons.bone;
+  const tierKey = crown ? 'boss' : 'medium';
+  return getBestiaryDataUrl(def.svgId || 'shadow_soldier', tierKey);
 }
 
 function toggleSpell(k){
@@ -1733,7 +3388,7 @@ function rebuildSideRails(){
     btn.style.setProperty('--rc', st.col);
     btn.innerHTML = `
       <span class="rail-hotkey">${def.key}</span>
-      <img class="rail-img" src="${makePortrait(def.shape, st.col, st.crown)}" alt="${st.name}">
+      <img class="rail-img" src="${makePortrait(def.shape, st.col, st.crown, k)}" alt="${st.name}">
       <span class="rail-cost">💎${st.cost}·💧${st.mp}</span>
       <div class="rail-desktop-info">
         <span class="rail-title">${st.name}</span>
@@ -1927,7 +3582,7 @@ function openGrimoireMenu(){
     card.style.setProperty('--tc', st.col);
     card.innerHTML = `
       <div class="grim-top">
-        <img src="${makePortrait(def.shape, st.col, st.crown)}" alt="${st.name}">
+        <img src="${makePortrait(def.shape, st.col, st.crown, k)}" alt="${st.name}">
         <div style="flex:1">
           <strong style="font-size:13.5px;color:#fff">${st.name} <span style="color:${st.col}">(${def.role} · Rank ${rankIdx+1}/5)</span></strong>
           <div style="font-size:11px;color:var(--soul);font-weight:800">HP ${st.hp} · ATK ${st.dmg} · SPD ${st.sp} · 💎${st.cost} · 💧${st.mp}</div>
@@ -2884,7 +4539,19 @@ function drawAcademyNecromancer(h, time, alpha=1){
 }
 
 /* --- B. 6 UNDEAD SUMMON CLASSES (MANHWA INK & GLOW) --- */
-function drawUndead(shape, a, b, r, time, soul='#38f8c4', crown=false){
+function drawUndead(shape, a, b, r, time, soul='#38f8c4', crown=false, svgId=null, rankIdx=0){
+  if (svgId) {
+    const tierKey = rankIdx >= 3 ? 'boss' : (rankIdx >= 1 ? 'medium' : 'small');
+    const img = getBestiaryImage(svgId, tierKey);
+    if (img && img.complete && img.naturalWidth > 0) {
+      const sz = r * 5.2;
+      ctx.save();
+      aura(a, b, r * (crown ? 1.15 : 0.9), soul, time);
+      ctx.drawImage(img, a - sz * 0.5, b - sz + r * 1.15, sz, sz);
+      ctx.restore();
+      return;
+    }
+  }
   const P=(...v)=>v.map(([x,y])=>[a+x*r, b+y*r]), w=Math.sin(time/160+a)*.15;
   ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath(); ctx.ellipse(a,b+r,r*1.2,r*.38,0,0,6.283); ctx.fill();
   aura(a,b,r*(crown?1.2:1),soul,time);
@@ -2934,6 +4601,26 @@ function drawAnimatedMonster(m, a, b, time){
   const stride = Math.sin(phase) * 0.28;
   const breathe = 1 + Math.sin(time/180 + a) * 0.045;
   const windScale = m.windup > 0 ? (1 + m.windup * 0.55) : 1.0;
+
+  if (m.svgId) {
+    const img = getBestiaryImage(m.svgId, m.tierKey || (m.boss ? 'boss' : 'small'));
+    if (img && img.complete && img.naturalWidth > 0) {
+      const baseSz = m.boss ? 124 : (m.isElite || m.role === 'commander' ? 92 : 76);
+      ctx.save();
+      ctx.translate(a, b + r * 0.65);
+      ctx.scale(m.facingDir * breathe * windScale, (2 - breathe) * windScale);
+      if (m.boss || m.isElite) aura(0, -r * 0.6, r * 1.25, c, time);
+      ctx.drawImage(img, -baseSz * 0.5, -baseSz + 10, baseSz, baseSz);
+      if (m.flash > 0) {
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fillRect(-baseSz * 0.5, -baseSz + 10, baseSz, baseSz);
+      }
+      ctx.restore();
+      if (m.windup > 0) ring(a, b, r + 10 + m.windup*14, '#ff2a55', 2.2);
+      return;
+    }
+  }
 
   ctx.save();
   ctx.translate(a, b);
@@ -3203,6 +4890,10 @@ function render(time){
     ctx.globalAlpha = 1;
   }
 
+  const patFloor = floorPatternCache.get(wld.floorTex || 'tex_mossy_flagstone');
+  const patAlt   = floorPatternCache.get(wld.altTex || 'tex_ashlar_stone');
+  const patWall  = floorPatternCache.get(wld.wallTex || 'tex_cliff_outcrop');
+
   for(let ty=minTy; ty<=maxTy; ty++){
     for(let tx=minTx; tx<=maxTx; tx++){
       const fogVal = state.fog[ty][tx];
@@ -3210,25 +4901,45 @@ function render(time){
       const px = tx*T, py = ty*T;
 
       if(tile === 3){
-        box(px, py, T, T, wld.bg1);
+        if (patWall) {
+          ctx.fillStyle = patWall;
+          ctx.fillRect(px, py, T, T);
+          box(px, py, T, T, 'rgba(6,4,11,0.42)');
+        } else {
+          box(px, py, T, T, wld.bg1);
+        }
         ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(px, py, T, T);
       } else if(tile === 1){
-        box(px, py, T, T, ((tx + ty) % 2 === 0) ? wld.floorA : wld.floorB);
-        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
-        ctx.strokeRect(px+0.5, py+0.5, T-1, T-1);
-        if((tx*7 + ty*13) % 5 === 0){
-          ctx.beginPath(); ctx.moveTo(px+6, py+8); ctx.lineTo(px+16, py+18); ctx.lineTo(px+24, py+14); ctx.stroke();
+        // Organic noise blend between primary & secondary Diablo vector textures (no harsh checkerboard)
+        const nVal = Math.sin(tx * 0.42 + ty * 0.31) + Math.cos(tx * 0.19 - ty * 0.47);
+        if (patFloor) {
+          ctx.fillStyle = (nVal > 0.45 && patAlt) ? patAlt : patFloor;
+          ctx.fillRect(px, py, T, T);
+          // Subtle atmospheric tint & organic stone seam vignette
+          box(px, py, T, T, 'rgba(8,6,14,0.22)');
+        } else {
+          box(px, py, T, T, ((tx + ty) % 2 === 0) ? wld.floorA : wld.floorB);
         }
+        // Soft natural edge darkening where floor meets walls
+        if (ty > 0 && state.grid[ty-1][tx] !== 1) box(px, py, T, 5, 'rgba(0,0,0,0.45)');
+        if (tx > 0 && state.grid[ty][tx-1] !== 1) box(px, py, 4, T, 'rgba(0,0,0,0.32)');
+        if (tx < state.mapW-1 && state.grid[ty][tx+1] !== 1) box(px+T-4, py, 4, T, 'rgba(0,0,0,0.32)');
       } else if(tile === 2){
         box(px, py-8, T, T*0.32+8, wld.bg2);
-        box(px, py+T*0.24, T, T*0.64, wld.wall);
-        box(px, py+T*0.24, T, 3.5, 'rgba(255,255,255,0.22)');
+        if (patWall) {
+          ctx.fillStyle = patWall;
+          ctx.fillRect(px, py+T*0.24, T, T*0.64);
+          box(px, py+T*0.24, T, T*0.64, 'rgba(10,8,16,0.26)');
+        } else {
+          box(px, py+T*0.24, T, T*0.64, wld.wall);
+        }
+        box(px, py+T*0.24, T, 3.5, 'rgba(255,235,190,0.24)');
         box(px, py+T*0.88, T, T*0.12, INK);
       }
 
       if(!state.inTitleMode){
-        if(fogVal === 0 && tile !== 0) box(px, py, T, T, 'rgba(6,4,11,0.58)');
-        else if(fogVal === 1 && tile !== 0) box(px, py, T, T, 'rgba(6,4,11,0.24)');
+        if(fogVal === 0 && tile !== 0) box(px, py, T, T, 'rgba(6,4,11,0.62)');
+        else if(fogVal === 1 && tile !== 0) box(px, py, T, T, 'rgba(6,4,11,0.26)');
       }
     }
   }
@@ -3386,7 +5097,7 @@ function render(time){
       drawUpright(u.x, u.y, ()=>{
         const y = u.y - Math.abs(Math.sin(u.bob))*2.4;
         ctx.save(); ctx.translate(u.x, u.y); ctx.scale(0.72, 0.72); ctx.translate(-u.x, -u.y);
-        drawUndead(u.shape, u.x, y, 13, time, u.col, u.crown);
+        drawUndead(u.shape, u.x, y, 14, time, u.col, u.crown, (CFG.summons[u.k] && CFG.summons[u.k].svgId) || 'shadow_soldier', u.rankIdx);
         ctx.restore();
 
         if(u.swing > 0){
@@ -3523,6 +5234,8 @@ function syncHud(){
 }
 
 $('titleRankBadge').textContent = `[SYSTEM] GENIUS SUMMONER AWAKENING · FLOOR ${state.floor} / 100`;
+compileDiabloTextures(ctx);
+prewarmBestiarySprites();
 rebuildSideRails();
 resizeCanvas();
 
