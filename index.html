@@ -1,0 +1,2188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dark Dungeon Conquest — 2.5D Shadow Tower</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#09060d;--panel:#18111e;--panel2:#24192d;--line:#463257;--fg:#f3ecf1;--muted:#ad9bb8;
+  --soul:#63ffb0;--magic:#8b6cf0;--gold:#ffd059;--danger:#ff4d6d;
+  --display:'Grenze Gotisch',Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{height:100%;margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+#app{
+  height:100dvh;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+}
+header{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#211729,#150e1c);border:1.5px solid var(--line);
+  border-radius:10px;padding:6px 12px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5);
+}
+.title-grp{display:flex;flex-direction:column}
+h1{margin:0;font:700 20px var(--display);letter-spacing:.5px;color:#efe5ff;text-shadow:0 2px 0 #1f0e36}
+.sub{font-size:11.5px;color:var(--soul);font-weight:700}
+.hdr-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{
+  font:inherit;color:var(--fg);background:linear-gradient(#322338,#1a111d);
+  border:1.5px solid #584166;border-radius:9px;cursor:pointer;font-weight:700;font-size:12px;padding:6px 10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #07040a;
+  transition:transform .06s,border-color .15s,box-shadow .15s;
+}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-soul{border-color:var(--soul);color:#d7ffea}
+.btn-gold{border-color:var(--gold);color:#ffefb8}
+
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.bar-wrap{
+  position:relative;height:20px;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:8px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);
+}
+.bar-fill{height:100%;transition:width .1s linear}
+#hpFill{background:linear-gradient(90deg,#a82039,#ff4d6d);width:100%}
+#enFill{background:linear-gradient(90deg,#5b38c2,#9b7aff);width:100%}
+.bar-txt{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:800;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;
+}
+
+#viewport{
+  flex:1;min-height:0;position:relative;border-radius:12px;overflow:hidden;
+  border:1.5px solid var(--line);background:#09070a;box-shadow:0 8px 28px rgba(0,0,0,.75);
+  cursor:none;
+}
+canvas{display:block;width:100%;height:100%}
+#toast{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:rgba(15,10,22,.92);border:1.5px solid var(--line);border-radius:20px;
+  padding:5px 15px;font-size:12px;font-weight:700;color:#efe5ff;pointer-events:none;
+  white-space:nowrap;text-shadow:0 1px 2px #000;transition:opacity .25s;z-index:4;
+}
+#roomTag{
+  position:absolute;top:10px;left:10px;background:rgba(15,10,22,.88);
+  border:1.5px solid var(--line);border-radius:8px;padding:4px 10px;
+  font-size:11.5px;font-weight:800;color:var(--gold);pointer-events:none;z-index:4;
+}
+#objBanner{
+  position:absolute;top:10px;right:10px;background:rgba(15,10,22,.88);
+  border:1.5px solid var(--soul);border-radius:8px;padding:4px 10px;
+  font-size:11px;font-weight:800;color:var(--soul);pointer-events:none;z-index:4;
+}
+#ctrlHint{
+  position:absolute;bottom:10px;left:10px;background:rgba(15,10,22,.82);
+  border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:4px 10px;
+  font-size:11px;color:#cbb9ff;pointer-events:none;z-index:4;
+}
+
+/* Dock: 6 Summon Classes + 4 Spells */
+#dock{
+  flex:none;display:flex;flex-direction:column;gap:7px;
+  background:linear-gradient(180deg,#1c1324,#120b17);border:1.5px solid var(--line);
+  border-radius:12px;padding:8px;
+}
+#armyRow{
+  display:flex;gap:6px;align-items:stretch;overflow-x:auto;touch-action:pan-x;
+}
+.army-card{
+  position:relative;flex:1 0 88px;max-width:130px;height:90px;padding:4px;
+  border-radius:11px;border:2px solid var(--tc,#63ffb0);
+  background:radial-gradient(90% 65% at 50% 35%,#3b2660,#140d1c);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;
+}
+.army-card.no{opacity:.48}
+.army-card img{width:48px;height:44px;object-fit:contain;pointer-events:none}
+.army-card b{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tier-tag,.slot-tag{position:absolute;top:3px;font-size:9px;font-weight:800}
+.tier-tag{left:5px;color:var(--tc,#63ffb0)}
+.slot-tag{right:5px;color:#d9cfe0}
+.role-tag{position:absolute;top:15px;left:5px;font-size:8.5px;color:#cbb9ff;font-weight:700}
+.price{display:flex;gap:7px;font-size:10px;font-weight:800}
+.price .s{color:var(--soul)}
+.price .m{color:#b9a2ff}
+
+#orderBtn{
+  flex:0 0 72px;border-radius:11px;border:2px solid var(--gold);
+  background:linear-gradient(180deg,#332615,#1a130b);color:var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;
+}
+
+#spellRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.sp-card{
+  position:relative;height:60px;border-radius:10px;padding:4px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(180deg,#261a32,#150e1c);border:2px solid #4e3861;
+}
+.sp-card.sel{border-color:var(--soul);box-shadow:0 0 14px rgba(99,255,176,.5);background:#18302c}
+.sp-card.cd{opacity:.5}
+.sp-cost{position:absolute;top:4px;right:5px;font-size:10px;color:#cbb9ff;font-weight:800}
+.sp-key{position:absolute;top:4px;left:5px;font-size:9.5px;color:var(--muted)}
+.sp-name{font-size:11px;font-weight:800;text-align:center;line-height:1.1}
+.sp-cd{font-size:10px;color:var(--soul);font-weight:700}
+
+.cd-sweep{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:conic-gradient(rgba(8,5,12,.82) var(--deg,0deg),rgba(8,5,12,.2) 0deg);
+}
+.cooling .cd-sweep{opacity:1}
+.cd-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none;opacity:0;
+}
+.cooling .cd-num{opacity:1}
+
+/* Modals */
+.modal{
+  position:fixed;inset:0;background:rgba(6,4,11,.85);display:none;
+  align-items:center;justify-content:center;padding:14px;z-index:20;cursor:default;
+}
+.modal.open{display:flex}
+.box{
+  width:min(780px,96vw);max-height:88dvh;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,#22172c,#130d19);border:2px solid var(--line);
+  border-radius:14px;padding:14px;box-shadow:0 14px 44px rgba(0,0,0,.85);
+}
+.box-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.box-hdr h2{margin:0;font:700 22px var(--display);color:#efe5ff}
+.scroll-area{overflow-y:auto;touch-action:pan-y;padding-right:4px}
+
+.world-sec{margin-bottom:12px;border:1px solid #382847;border-radius:10px;padding:8px;background:rgba(0,0,0,.25)}
+.world-title{font-size:12.5px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between}
+.fl-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.fl-btn{
+  padding:7px 2px;font-size:11.5px;text-align:center;border-radius:7px;
+  background:#1f1629;border:1.5px solid #453357;
+}
+.fl-btn.boss{border-color:#ff4d6d;color:#ffb3c1}
+.fl-btn.cur{border-color:var(--soul);box-shadow:0 0 10px rgba(99,255,176,.45);background:#16302a}
+.fl-btn.done{color:var(--soul)}
+
+.evo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.evo-card{
+  display:flex;gap:10px;align-items:center;padding:10px;border-radius:11px;
+  background:#1a1222;border:1.5px solid #453257;
+}
+.evo-card img{width:64px;height:64px;border-radius:10px;background:#100a16;border:1.5px solid var(--tc,#63ffb0)}
+.evo-info{flex:1;display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+.evo-info b{font-size:13.5px;color:#fff}
+.evo-skill{color:var(--soul);font-weight:700;font-size:11px}
+
+@media (orientation:landscape) and (min-width:860px){
+  #app{display:grid;grid-template-columns:320px 1fr;grid-template-rows:auto auto 1fr}
+  header{grid-column:1;grid-row:1}
+  #bars{grid-column:1;grid-row:2;grid-template-columns:1fr}
+  #dock{grid-column:1;grid-row:3;justify-content:space-between}
+  #armyRow{display:grid;grid-template-columns:1fr 1fr;overflow-y:auto}
+  .army-card{max-width:none;height:94px}
+  #orderBtn{grid-column:1/-1;height:38px;flex-direction:row}
+  #spellRow{grid-template-columns:1fr 1fr}
+  #viewport{grid-column:2;grid-row:1/-1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="title-grp">
+      <h1>DARK DUNGEON CONQUEST</h1>
+      <span class="sub" id="floorLabel">Floor 1 · Bone Crypt · Run Souls: 18 · Bank: 24</span>
+    </div>
+    <div class="hdr-btns">
+      <button class="btn-gold" id="towerBtn">Floors 1–100</button>
+      <button class="btn-soul" id="evoBtn">Shadow Army</button>
+      <button id="camModeBtn" title="Toggle Over-the-Shoulder 2.5D Pitch">2.5D View</button>
+      <button id="zoomBtn">1.65x</button>
+      <button id="muteBtn" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <div id="bars">
+    <div class="bar-wrap"><div class="bar-fill" id="hpFill"></div><div class="bar-txt" id="hpTxt">HP 165 / 165</div></div>
+    <div class="bar-wrap"><div class="bar-fill" id="enFill"></div><div class="bar-txt" id="enTxt">Energy 10 / 10</div></div>
+  </div>
+
+  <div id="viewport">
+    <canvas id="c"></canvas>
+    <div id="roomTag">Entry Chamber</div>
+    <div id="objBanner">Objective: Advance Through Rooms to Boss Gate</div>
+    <div id="toast">Right-Click to Move · Command Tanks, Archers & Mages · Click Boss Door to Raid</div>
+    <div id="ctrlHint">Right-Click: Move · Left-Click: Cast / Open Gate · Q–Y: Summon · 1–4: Spells</div>
+  </div>
+
+  <div id="dock">
+    <div id="armyRow"></div>
+    <div id="spellRow"></div>
+  </div>
+</div>
+
+<!-- 100-Floor Tower Selector Modal -->
+<div class="modal" id="towerModal">
+  <div class="box">
+    <div class="box-hdr">
+      <h2>Shadow Tower — Select Floor (1–100)</h2>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn-soul" id="testUnlockBtn">Unlock All (Test Mode)</button>
+        <button id="closeTowerBtn">Close</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#cbb9ff" id="towerProgTxt">Highest Unlocked Floor: 1 / 100</div>
+    <div class="scroll-area" id="towerList"></div>
+  </div>
+</div>
+
+<!-- Shadow Army Evolution Modal -->
+<div class="modal" id="evoModal">
+  <div class="box">
+    <div class="box-hdr">
+      <h2>Shadow Extraction & Evolution Armory</h2>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn-gold" id="grantSoulsBtn">+60 Test Souls</button>
+        <button id="closeEvoBtn">Close</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--soul);font-weight:700" id="evoSoulTxt">Harvested Soul Bank: 24 Souls</div>
+    <div class="scroll-area evo-grid" id="evoList"></div>
+  </div>
+</div>
+
+<!-- Floor Cleared / Defeat Modal -->
+<div class="modal" id="endModal">
+  <div class="box" style="max-width:440px;text-align:center">
+    <h2 id="endTitle">FLOOR CONQUERED!</h2>
+    <p id="endDesc" style="margin:4px 0;font-size:13px;color:#dfd4eb"></p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn-soul" id="nextFloorBtn">Ascend Next Floor</button>
+      <button class="btn-gold" id="endEvoBtn">Evolve Army</button>
+      <button id="retryFloorBtn">Replay Floor</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   10 ELEMENTAL TOWER WORLDS & TACTICAL ARCHETYPES
+   ============================================================================ */
+const WORLDS = [
+  { name:'Bone Crypt',     floors:'1–10',   bg1:'#1d1524', bg2:'#08050b', floorA:'#362d3f', floorB:'#302738', wall:'#544661', crys:'#6b4e8a', torch:'#ffbe4f', boss:'Ironfang Alpha',    bShape:'hound', bCol:'#8fa3b0',
+    mobs:[
+      { name:'Crypt Shieldbearer', role:'tank',      shape:'skel',  gear:'shield', col:'#b8b2a6', hp:115, dmg:11, sp:30, range:22 },
+      { name:'Bone Archer',        role:'ranged',    shape:'skel',  gear:'bow',    col:'#dfd9c8', hp:54,  dmg:13, sp:38, range:165 },
+      { name:'Ash Ghoul',          role:'melee',     shape:'horn',  gear:'claw',   col:'#b8434d', hp:64,  dmg:14, sp:48, range:20 },
+      { name:'Necro Acolyte',      role:'mage',      shape:'horn',  gear:'staff',  col:'#9b7aff', hp:58,  dmg:16, sp:34, range:155 },
+      { name:'Crypt Commander',    role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:135, dmg:17, sp:38, range:26 }
+    ]},
+  { name:'Sunken Mire',    floors:'11–20',  bg1:'#10211c', bg2:'#050b09', floorA:'#233830', floorB:'#1d3029', wall:'#375449', crys:'#3b8c6e', torch:'#63ffb0', boss:'Venom Hydra',       bShape:'hound', bCol:'#45c486',
+    mobs:[
+      { name:'Shell Leviathan',    role:'tank',      shape:'hound', gear:'spikes', col:'#4e8c6f', hp:125, dmg:12, sp:28, range:22 },
+      { name:'Dart Stalker',       role:'ranged',    shape:'horn',  gear:'bow',    col:'#77b892', hp:56,  dmg:14, sp:42, range:170 },
+      { name:'Bog Ripper',         role:'melee',     shape:'hound', gear:'claw',   col:'#5c9e78', hp:68,  dmg:15, sp:52, range:20 },
+      { name:'Mire Hexweaver',     role:'mage',      shape:'horn',  gear:'staff',  col:'#63ffb0', hp:60,  dmg:17, sp:35, range:160 },
+      { name:'Swamp Warlord',      role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:145, dmg:18, sp:40, range:26 }
+    ]},
+  { name:'Cinder Forge',   floors:'21–30',  bg1:'#261310', bg2:'#0c0504', floorA:'#3d2520', floorB:'#341e1a', wall:'#633b32', crys:'#c95136', torch:'#ff6b35', boss:'Ignis Behemoth',    bShape:'horn',  bCol:'#ff5e3a',
+    mobs:[
+      { name:'Slag Juggernaut',    role:'tank',      shape:'skel',  gear:'shield', col:'#a65a46', hp:135, dmg:14, sp:28, range:22 },
+      { name:'Cinder Marksman',    role:'ranged',    shape:'horn',  gear:'bow',    col:'#ff8243', hp:58,  dmg:15, sp:40, range:175 },
+      { name:'Magma Hound',        role:'melee',     shape:'hound', gear:'claw',   col:'#e0633d', hp:70,  dmg:16, sp:55, range:20 },
+      { name:'Pyre Warlock',       role:'mage',      shape:'horn',  gear:'staff',  col:'#ffbe4f', hp:62,  dmg:19, sp:35, range:165 },
+      { name:'Forge Centurion',    role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:150, dmg:20, sp:40, range:26 }
+    ]},
+  { name:'Frost Citadel',  floors:'31–40',  bg1:'#111d29', bg2:'#05090f', floorA:'#273a4d', floorB:'#213242', wall:'#43607d', crys:'#69b8ff', torch:'#7ef9ff', boss:'Boreas Lich',       bShape:'skel',  bCol:'#72c8ff',
+    mobs:[
+      { name:'Glacial Bastion',    role:'tank',      shape:'skel',  gear:'shield', col:'#68a6d9', hp:140, dmg:14, sp:28, range:22 },
+      { name:'Icicle Ranger',      role:'ranged',    shape:'horn',  gear:'bow',    col:'#b8e2ff', hp:60,  dmg:16, sp:42, range:175 },
+      { name:'Frost Wolf',         role:'melee',     shape:'hound', gear:'spikes', col:'#9bd4ff', hp:72,  dmg:17, sp:56, range:20 },
+      { name:'Cryo Magus',         role:'mage',      shape:'skel',  gear:'staff',  col:'#7ef9ff', hp:64,  dmg:20, sp:35, range:165 },
+      { name:'Winter Marshal',     role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:155, dmg:21, sp:40, range:26 }
+    ]},
+  { name:'Storm Spire',    floors:'41–50',  bg1:'#1a172e', bg2:'#070612', floorA:'#312c4d', floorB:'#292442', wall:'#4f477a', crys:'#9b82ff', torch:'#ffe14d', boss:'Tempest Valkyrie',  bShape:'horn',  bCol:'#ffd059',
+    mobs:[
+      { name:'Aegis Automaton',    role:'tank',      shape:'skel',  gear:'shield', col:'#9d8cff', hp:145, dmg:15, sp:30, range:22 },
+      { name:'Sky Harpy',          role:'ranged',    shape:'horn',  gear:'bow',    col:'#d4b84a', hp:62,  dmg:17, sp:44, range:180 },
+      { name:'Volt Stalker',       role:'melee',     shape:'hound', gear:'claw',   col:'#7aa2ff', hp:74,  dmg:18, sp:58, range:20 },
+      { name:'Storm Caller',       role:'mage',      shape:'horn',  gear:'staff',  col:'#ffe14d', hp:66,  dmg:21, sp:36, range:170 },
+      { name:'Spire Praetor',      role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:160, dmg:22, sp:42, range:26 }
+    ]},
+  { name:'Venom Canopy',   floors:'51–60',  bg1:'#182111', bg2:'#070a04', floorA:'#2f3b22', floorB:'#27331c', wall:'#4d6138', crys:'#88c440', torch:'#bef264', boss:'Blight Sovereign',  bShape:'horn',  bCol:'#9ef01a',
+    mobs:[
+      { name:'Ironwood Treant',    role:'tank',      shape:'skel',  gear:'spikes', col:'#6a994e', hp:150, dmg:16, sp:28, range:22 },
+      { name:'Thorn Bowyer',       role:'ranged',    shape:'horn',  gear:'bow',    col:'#aacc00', hp:64,  dmg:18, sp:42, range:180 },
+      { name:'Acid Viper',         role:'melee',     shape:'hound', gear:'claw',   col:'#80b918', hp:76,  dmg:19, sp:58, range:20 },
+      { name:'Spore Druid',        role:'mage',      shape:'horn',  gear:'staff',  col:'#bef264', hp:68,  dmg:22, sp:36, range:170 },
+      { name:'Canopy Chieftain',   role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:165, dmg:23, sp:42, range:26 }
+    ]},
+  { name:'Astral Sanctum', floors:'61–70',  bg1:'#1c122b', bg2:'#07040e', floorA:'#35244f', floorB:'#2c1d42', wall:'#573c80', crys:'#c77dff', torch:'#e0aaff', boss:'Chronos Oracle',    bShape:'skel',  bCol:'#e0aaff',
+    mobs:[
+      { name:'Astral Warden',      role:'tank',      shape:'skel',  gear:'shield', col:'#9d4edd', hp:155, dmg:16, sp:30, range:22 },
+      { name:'Starlight Hunter',   role:'ranged',    shape:'horn',  gear:'bow',    col:'#e0aaff', hp:66,  dmg:19, sp:44, range:185 },
+      { name:'Rift Hound',         role:'melee',     shape:'hound', gear:'claw',   col:'#7b2cbf', hp:78,  dmg:20, sp:60, range:20 },
+      { name:'Void Oracle',        role:'mage',      shape:'skel',  gear:'staff',  col:'#c77dff', hp:70,  dmg:23, sp:36, range:175 },
+      { name:'Sanctum Archon',     role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:175, dmg:24, sp:42, range:26 }
+    ]},
+  { name:'Blood Bastion',  floors:'71–80',  bg1:'#260e16', bg2:'#0b0306', floorA:'#3d1b26', floorB:'#33151f', wall:'#662b3e', crys:'#d9385a', torch:'#ff4d6d', boss:'Vampiric Lord',     bShape:'horn',  bCol:'#ff2a55',
+    mobs:[
+      { name:'Crimson Bulwark',    role:'tank',      shape:'skel',  gear:'shield', col:'#b5173c', hp:165, dmg:17, sp:30, range:22 },
+      { name:'Blood Crossbowman',  role:'ranged',    shape:'horn',  gear:'bow',    col:'#ff758f', hp:68,  dmg:20, sp:44, range:185 },
+      { name:'Dread Gargoyle',     role:'melee',     shape:'hound', gear:'claw',   col:'#e63946', hp:80,  dmg:21, sp:60, range:20 },
+      { name:'Sanguine Bishop',    role:'mage',      shape:'horn',  gear:'staff',  col:'#ff4d6d', hp:72,  dmg:24, sp:38, range:175 },
+      { name:'Crimson General',    role:'commander', shape:'skel',  gear:'spear',  col:'#ffd059', hp:185, dmg:25, sp:44, range:26 }
+    ]},
+  { name:'Void Abyss',     floors:'81–90',  bg1:'#10101c', bg2:'#030308', floorA:'#202033', floorB:'#191929', wall:'#383857', crys:'#5e60ce', torch:'#64dfdf', boss:'Nihility Titan',    bShape:'hound', bCol:'#64dfdf',
+    mobs:[
+      { name:'Obsidian Colossus',  role:'tank',      shape:'skel',  gear:'shield', col:'#5390d9', hp:175, dmg:18, sp:30, range:22 },
+      { name:'Abyssal Sniper',     role:'ranged',    shape:'horn',  gear:'bow',    col:'#64dfdf', hp:70,  dmg:21, sp:45, range:190 },
+      { name:'Null Stalker',       role:'melee',     shape:'hound', gear:'claw',   col:'#6930c3', hp:84,  dmg:22, sp:62, range:20 },
+      { name:'Entropy Weaver',     role:'mage',      shape:'skel',  gear:'staff',  col:'#48bfe3', hp:75,  dmg:25, sp:38, range:180 },
+      { name:'Abyssal Legate',     role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:195, dmg:26, sp:44, range:26 }
+    ]},
+  { name:'Throne of Night',floors:'91–100', bg1:'#1f1229', bg2:'#050208', floorA:'#332042', floorB:'#291936', wall:'#5e3a78', crys:'#ffd059', torch:'#63ffb0', boss:'Ashborn Monarch',   bShape:'skel',  bCol:'#ffd059',
+    mobs:[
+      { name:'Sovereign Phalanx',  role:'tank',      shape:'skel',  gear:'shield', col:'#c77dff', hp:190, dmg:20, sp:32, range:22 },
+      { name:'Seraphic Archer',    role:'ranged',    shape:'horn',  gear:'bow',    col:'#ffd059', hp:75,  dmg:23, sp:46, range:195 },
+      { name:'Shadow Wyvern',      role:'melee',     shape:'hound', gear:'claw',   col:'#63ffb0', hp:88,  dmg:24, sp:64, range:20 },
+      { name:'Monarch Arcanist',   role:'mage',      shape:'skel',  gear:'staff',  col:'#e0aaff', hp:80,  dmg:27, sp:40, range:185 },
+      { name:'Grand Marshal',      role:'commander', shape:'horn',  gear:'spear',  col:'#ffd059', hp:215, dmg:28, sp:46, range:28 }
+    ]}
+];
+
+const RANKS = [
+  { name:'Thrall',    col:'#7ee8c7', mult:1.0,  crown:false },
+  { name:'Knight',    col:'#68b5ff', mult:1.35, crown:false },
+  { name:'Commander', col:'#c77dff', mult:1.75, crown:true  },
+  { name:'Marshal',   col:'#ff6b6b', mult:2.25, crown:true  },
+  { name:'Monarch',   col:'#ffd059', mult:2.9,  crown:true  }
+];
+
+const CFG = {
+  tile: 32,
+  sightRadius: 7.5,
+  heroBaseHp: 165, heroHpPerFloor: 9, heroSpeed: 122,
+  boltRange: 145, boltCd: 0.75, boltDmg: 16,
+  energyMax: 10, energyRegen: 1.2, armyMaxBase: 9,
+  summons: {
+    bone:   { name:'Bone Infantry',  role:'Melee',  key:'Q', cost:3, energy:2, hp:100, dmg:19, cd:0.65, range:24,  sp:82,  summonCd:1.1, shape:'skel',   space:1, evoCost:12, skill:'Cleave Arc (Hits nearby foes)' },
+    beast:  { name:'Shadow Wolf',    role:'Flank',  key:'W', cost:4, energy:2, hp:90,  dmg:23, cd:0.46, range:22,  sp:116, summonCd:1.2, shape:'hound',  space:1, evoCost:15, skill:'Hunter Rush (+25% Crit)' },
+    knight: { name:'Dread Knight',   role:'Tank',   key:'E', cost:6, energy:4, hp:245, dmg:28, cd:0.85, range:25,  sp:66,  summonCd:2.0, shape:'heavy',  space:2, evoCost:20, skill:'Shield Taunt (Draws enemy aggro)' },
+    archer: { name:'Skeletal Archer',role:'Ranged', key:'R', cost:5, energy:3, hp:82,  dmg:24, cd:0.78, range:165, sp:78,  summonCd:1.5, shape:'archer', space:1, evoCost:18, skill:'Longbow Volley (165px range)' },
+    mage:   { name:'Void Caster',    role:'Mage',   key:'T', cost:6, energy:4, hp:88,  dmg:32, cd:0.95, range:150, sp:74,  summonCd:1.8, shape:'mage',   space:2, evoCost:22, skill:'Abyss Bolt (Splash magic)' },
+    priest: { name:'Abyssal Priest', role:'Healer', key:'Y', cost:6, energy:4, hp:95,  dmg:14, cd:1.4,  range:135, sp:76,  summonCd:2.2, shape:'priest', space:2, evoCost:22, skill:'Soul Mend (Heals Hero & Army)' }
+  },
+  spells: {
+    wall:  { name:'Bone Wall',    key:'1', cost:4, cd:5.0, r:48, c1:'#e8e4d8', c2:'#7ef9ff', shape:'rect' },
+    curse: { name:'Abyss Curse',  key:'2', cost:5, cd:6.5, r:68, c1:'#a855f7', c2:'#f43f5e', shape:'hexagram' },
+    boom:  { name:'Corpse Blast', key:'3', cost:5, cd:7.0, r:70, c1:'#63ffb0', c2:'#bef264', shape:'star8' },
+    step:  { name:'Shadow Step',  key:'4', cost:3, cd:4.5, r:38, c1:'#68b5ff', c2:'#63ffb0', shape:'diamond' }
+  }
+};
+
+const $=id=>document.getElementById(id);
+const INK='#06040b';
+
+let save = {
+  unlocked: 1,
+  bankSouls: 24,
+  evo: { bone:0, beast:0, knight:0, archer:0, mage:0, priest:0 }
+};
+try {
+  const raw = JSON.parse(localStorage.getItem('ddc_tower_v2') || 'null');
+  if(raw && raw.evo) save = Object.assign(save, raw);
+} catch(e){}
+function persist(){
+  try { localStorage.setItem('ddc_tower_v2', JSON.stringify(save)); } catch(e){}
+}
+
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ============================================================================
+   WEB AUDIO SYNTHESIZER
+   ============================================================================ */
+let ac=null, muted=false;
+function initAudio(){
+  const A = window.AudioContext || window.webkitAudioContext;
+  if(!A) return;
+  if(!ac) ac = new A();
+  if(ac.state !== 'running') ac.resume();
+}
+function tone(type, f1, f2, dur, vol){
+  if(muted || !ac || ac.state!=='running') return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur);
+}
+function sfx(k){
+  if(k==='step')   tone('triangle',110,65,0.05,0.02);
+  if(k==='shot')   tone('square',820,240,0.09,0.035);
+  if(k==='arrow')  tone('triangle',680,310,0.08,0.035);
+  if(k==='hit')    tone('sawtooth',220,90,0.08,0.05);
+  if(k==='spell')  tone('sine',280,880,0.28,0.085);
+  if(k==='summon') tone('sine',130,520,0.32,0.095);
+  if(k==='rally')  tone('sawtooth',160,340,0.35,0.09);
+  if(k==='door')   tone('sawtooth',95,42,0.55,0.14);
+  if(k==='win')    tone('sine',330,990,0.5,0.12);
+  if(k==='death')  tone('triangle',240,55,0.22,0.075);
+}
+window.addEventListener('pointerdown', initAudio, {once:true});
+
+/* ============================================================================
+   COMPLEX MULTI-ROOM & WINDING TUNNEL DUNGEON GENERATOR
+   ============================================================================ */
+function getWorld(floorNum){
+  return WORLDS[Math.min(9, Math.floor((floorNum - 1) / 10))];
+}
+
+function buildFloor(floorNum){
+  const world = getWorld(floorNum);
+  const rng = mulberry32(floorNum * 9187 + 1337);
+  // Map scales in size and room count with floor depth
+  const roomCount = Math.min(8, 4 + Math.floor(floorNum / 14));
+  const W = 48;
+  const H = 26 + roomCount * 15;
+
+  const grid = Array.from({length:H}, ()=> new Uint8Array(W));
+  const fog  = Array.from({length:H}, ()=> new Uint8Array(W));
+  const props = [], torches = [], crystals = [], motes = [];
+  const rooms = [];
+
+  const carveRect = (rx, ry, rw, rh) => {
+    for(let y=ry; y<ry+rh; y++){
+      for(let x=rx; x<rx+rw; x++){
+        if(x>2 && x<W-3 && y>2 && y<H-3) grid[y][x] = 1;
+      }
+    }
+  };
+
+  // Carve winding 3-tile-wide tunnels with dogleg bends
+  const carveTunnel = (x1, y1, x2, y2) => {
+    const midY = Math.floor((y1 + y2) / 2);
+    let cx = x1, cy = y1;
+    while(cy !== midY){ carveRect(cx-1, cy-1, 3, 3); cy += Math.sign(midY - cy); }
+    while(cx !== x2){ carveRect(cx-1, cy-1, 3, 3); cx += Math.sign(x2 - cx); }
+    while(cy !== y2){ carveRect(cx-1, cy-1, 3, 3); cy += Math.sign(y2 - cy); }
+  };
+
+  // Generate main ascending spine of chambers from bottom (Entry) to top (Boss Sanctum)
+  for(let i=0; i<roomCount; i++){
+    const isEntry = i === 0;
+    const isBoss = i === roomCount - 1;
+    const rw = isBoss ? 18 : (isEntry ? 10 : 12 + Math.floor(rng()*6));
+    const rh = isBoss ? 13 : (isEntry ? 9  : 9 + Math.floor(rng()*4));
+    const cx = isEntry || isBoss ? 24 : 14 + Math.floor(rng()*20);
+    const cy = H - 10 - i * 14;
+    const rx = Math.max(4, Math.min(W - rw - 4, cx - Math.floor(rw/2)));
+    const ry = Math.max(4, Math.min(H - rh - 4, cy - Math.floor(rh/2)));
+
+    const roomObj = {
+      id: i,
+      name: isEntry ? 'Entry Chamber' : (isBoss ? `${world.boss} Sanctum` : `${world.name} Chamber ${i}`),
+      type: isEntry ? 'entry' : (isBoss ? 'boss' : 'fight'),
+      x: rx, y: ry, w: rw, h: rh,
+      cx: rx + Math.floor(rw/2), cy: ry + Math.floor(rh/2)
+    };
+    rooms.push(roomObj);
+    carveRect(rx, ry, rw, rh);
+
+    if(i > 0){
+      const prev = rooms[i-1];
+      carveTunnel(prev.cx, prev.cy, roomObj.cx, roomObj.cy);
+    }
+
+    // Add optional branching side-crypts connected by narrow tunnels on mid-rooms
+    if(!isEntry && !isBoss && rng() < 0.65){
+      const sideLeft = roomObj.cx > 24;
+      const sx = sideLeft ? Math.max(4, roomObj.x - 10) : Math.min(W - 11, roomObj.x + roomObj.w + 4);
+      const sy = roomObj.y + 1;
+      carveRect(sx, sy, 7, 7);
+      carveTunnel(roomObj.cx, roomObj.cy, sx + 3, sy + 3);
+      rooms.push({
+        id: 100+i, name: 'Side Vault', type: 'side',
+        x: sx, y: sy, w: 7, h: 7, cx: sx+3, cy: sy+3
+      });
+    }
+  }
+
+  // Build 2.5D top-down walls (2 = south-facing wall face, 3 = raised outer stone parapet)
+  for(let y=1; y<H-1; y++){
+    for(let x=1; x<W-1; x++){
+      if(grid[y][x] === 0){
+        if(grid[y+1][x] === 1) grid[y][x] = 2;
+        else if(grid[y-1][x] === 1 || grid[y][x-1] === 1 || grid[y][x+1] === 1) grid[y][x] = 3;
+      }
+    }
+  }
+
+  for(let y=2; y<H-2; y++){
+    for(let x=2; x<W-2; x+=3){
+      if(grid[y][x] === 2) torches.push({ x:(x+0.5)*CFG.tile, y:(y+0.55)*CFG.tile, phase:rng()*6.28 });
+    }
+  }
+
+  for(let i=0; i<75; i++){
+    const tx = 2 + Math.floor(rng()*(W-4));
+    const ty = 2 + Math.floor(rng()*(H-4));
+    if(grid[ty][tx] === 0){
+      crystals.push({
+        x:(tx+0.5)*CFG.tile, y:(ty+0.5)*CFG.tile,
+        h: 16 + Math.floor(rng()*18), col: world.crys, phase: rng()*6.28
+      });
+    }
+  }
+
+  for(let i=0; i<90; i++){
+    motes.push({
+      x: rng()*W*CFG.tile, y: rng()*H*CFG.tile,
+      r: 1.3 + rng()*2.2, sp: 12 + rng()*20, ph: rng()*6.28,
+      col: i%2===0 ? world.torch : '#63ffb0'
+    });
+  }
+
+  const propTypes = ['grave','bones','pillar','candle'];
+  for(const rm of rooms){
+    const pCount = rm.type === 'side' ? 3 : 6;
+    for(let i=0; i<pCount; i++){
+      const px = rm.x + 1 + Math.floor(rng()*(rm.w-2));
+      const py = rm.y + 1 + Math.floor(rng()*(rm.h-2));
+      if(Math.hypot(px - rm.cx, py - rm.cy) < 2.3) continue;
+      props.push({
+        x:(px+0.5)*CFG.tile, y:(py+0.5)*CFG.tile,
+        kind:propTypes[Math.floor(rng()*propTypes.length)], phase:rng()*6.28
+      });
+    }
+  }
+
+  // Spawn Structured Tactical Monster Squads per Room (Tanks in front, Ranged/Mages in back, Commander leading)
+  const scale = 1 + (floorNum - 1) * 0.22;
+  const enemies = [];
+  let squadCounter = 1;
+
+  const spawnFoe = (def, tx, ty, squadId, boss=false, customName=null) => {
+    const hp = Math.round(def.hp * scale * (boss ? 3.2 : 1));
+    const dmg = Math.round(def.dmg * (1 + (floorNum - 1)*0.15) * (boss ? 1.55 : 1));
+    enemies.push({
+      name: customName || def.name,
+      role: boss ? 'boss' : def.role,
+      shape: def.shape,
+      gearType: def.gear,
+      col: def.col,
+      hp, maxHp: hp, dmg,
+      sp: def.sp,
+      range: def.range,
+      r: boss ? 21 : (def.role === 'tank' || def.role === 'commander' ? 14 : 12),
+      boss,
+      squadId,
+      x: (tx+0.5)*CFG.tile,
+      y: (ty+0.5)*CFG.tile,
+      homeX: (tx+0.5)*CFG.tile,
+      homeY: (ty+0.5)*CFG.tile,
+      cd: 0.4 + rng()*0.4,
+      cmdCd: 4.5,
+      rallied: 0,
+      atkAnim: 0, flash: 0, bob: rng()*6.28, curse: 0, slow: 0
+    });
+  };
+
+  for(const rm of rooms){
+    if(rm.type === 'entry' || rm.type === 'boss') continue;
+    const sqId = squadCounter++;
+    const tankDef  = world.mobs[0];
+    const rngDef   = world.mobs[1];
+    const melDef   = world.mobs[2];
+    const mageDef  = world.mobs[3];
+    const cmdDef   = world.mobs[4];
+
+    // Frontline Tanks
+    spawnFoe(tankDef, rm.cx - 2, rm.cy + 2, sqId);
+    if(floorNum >= 3 || rm.type === 'fight') spawnFoe(tankDef, rm.cx + 2, rm.cy + 2, sqId);
+
+    // Striker Flankers
+    spawnFoe(melDef, rm.cx - 3, rm.cy, sqId);
+    if(floorNum >= 2) spawnFoe(melDef, rm.cx + 3, rm.cy, sqId);
+
+    // Backline Archers & Mages
+    spawnFoe(rngDef, rm.cx - 2, rm.cy - 2, sqId);
+    if(floorNum >= 4) spawnFoe(mageDef, rm.cx + 2, rm.cy - 2, sqId);
+
+    // Squad Commander in fight chambers
+    if(rm.type === 'fight'){
+      spawnFoe(cmdDef, rm.cx, rm.cy - 1, sqId);
+    }
+  }
+
+  // Boss Sanctum & Sealed Boss Gate
+  const bossRoom = rooms.find(r => r.type === 'boss');
+  const bossSq = 999;
+  spawnFoe({ name:world.boss, role:'boss', shape:world.bShape, gear:'spikes', col:world.bCol, hp:125, dmg:16, sp:38, range:28 }, bossRoom.cx, bossRoom.cy - 2, bossSq, true, world.boss);
+  spawnFoe(world.mobs[0], bossRoom.cx - 3, bossRoom.cy + 1, bossSq);
+  spawnFoe(world.mobs[0], bossRoom.cx + 3, bossRoom.cy + 1, bossSq);
+  spawnFoe(world.mobs[1], bossRoom.cx - 4, bossRoom.cy - 2, bossSq);
+  spawnFoe(world.mobs[3], bossRoom.cx + 4, bossRoom.cy - 2, bossSq);
+
+  const entryRoom = rooms[0];
+  const maxHp = CFG.heroBaseHp + CFG.heroHpPerFloor * floorNum;
+  const defaultZoom = window.innerWidth >= 860 ? 1.65 : 1.25;
+
+  return {
+    floor: floorNum,
+    world,
+    mapW: W, mapH: H,
+    grid, fog, rooms, props, torches, crystals, motes, enemies,
+    hero: {
+      x: (entryRoom.cx+0.5)*CFG.tile, y: (entryRoom.cy+0.5)*CFG.tile,
+      hp: maxHp, maxHp,
+      facing: -Math.PI/2,
+      path: [], targetMarker: null,
+      boltCd: 0, stepT: 0, bob: 0
+    },
+    bossDoor: {
+      x: (bossRoom.cx+0.5)*CFG.tile,
+      y: (bossRoom.y + bossRoom.h)*CFG.tile,
+      w: 3.4*CFG.tile, open: false, pulse: 0
+    },
+    exitPortal: null,
+    over: false,
+    shake: 0,
+    army: [],
+    armyHold: null,
+    focusTarget: null,
+    selectedSpell: null,
+    spellCds: { wall:0, curse:0, boom:0, step:0 },
+    summonCds: { bone:0, beast:0, knight:0, archer:0, mage:0, priest:0 },
+    energy: CFG.energyMax,
+    runSouls: 18 + Math.floor(floorNum * 0.6),
+    shots: [],
+    circles: [],
+    particles: [],
+    floats: [],
+    walls: [],
+    corpses: [],
+    cam: {
+      x: (entryRoom.cx+0.5)*CFG.tile,
+      y: (entryRoom.cy+0.5)*CFG.tile,
+      zoom: defaultZoom,
+      pitch: 0.72 // Over-the-shoulder 2.5D vertical perspective compression
+    },
+    mouseScreen: { x: -100, y: -100, inside: false },
+    mouseWorld: { x: (entryRoom.cx+0.5)*CFG.tile, y: (entryRoom.cy+0.5)*CFG.tile },
+    dragJoy: null
+  };
+}
+
+let state = buildFloor(save.unlocked || 1);
+
+/* ============================================================================
+   COORDINATE TRANSFORMS (2.5D Perspective Pitch) & A* PATHFINDING
+   ============================================================================ */
+function screenToWorld(sx, sy){
+  const z = state.cam.zoom;
+  const p = state.cam.pitch;
+  return {
+    x: (sx - viewW/2)/z + state.cam.x,
+    y: (sy - viewH*0.58)/(z * p) + state.cam.y
+  };
+}
+
+function isWalkable(tx, ty){
+  if(tx<0 || ty<0 || tx>=state.mapW || ty>=state.mapH) return false;
+  if(state.grid[ty][tx] !== 1) return false;
+  if(state.bossDoor && !state.bossDoor.open){
+    const doorTy = Math.floor(state.bossDoor.y / CFG.tile);
+    const doorTx = Math.floor(state.bossDoor.x / CFG.tile);
+    if(ty <= doorTy && Math.abs(tx - doorTx) <= 3) return false;
+  }
+  for(const w of state.walls){
+    if(Math.hypot((tx+0.5)*CFG.tile - w.x, (ty+0.5)*CFG.tile - w.y) < 22) return false;
+  }
+  return true;
+}
+
+function findPath(sx, sy, gx, gy){
+  const startX = Math.floor(sx / CFG.tile), startY = Math.floor(sy / CFG.tile);
+  let goalX = Math.floor(gx / CFG.tile), goalY = Math.floor(gy / CFG.tile);
+  if(!isWalkable(goalX, goalY)){
+    let bestD = 99, bx = goalX, by = goalY;
+    for(let dy=-2; dy<=2; dy++) for(let dx=-2; dx<=2; dx++){
+      if(isWalkable(goalX+dx, goalY+dy)){
+        const d = Math.hypot(dx, dy);
+        if(d < bestD){ bestD = d; bx = goalX+dx; by = goalY+dy; }
+      }
+    }
+    if(bestD > 10) return [];
+    goalX = bx; goalY = by;
+  }
+  if(startX === goalX && startY === goalY) return [{x:(goalX+0.5)*CFG.tile, y:(goalY+0.5)*CFG.tile}];
+
+  const key = (x,y)=> y*state.mapW + x;
+  const open = [{x:startX, y:startY, g:0, f:Math.hypot(goalX-startX, goalY-startY)}];
+  const cameFrom = new Map();
+  const gScore = new Map([[key(startX,startY), 0]]);
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+
+  let safety = 0;
+  while(open.length && safety++ < 2400){
+    open.sort((a,b)=> a.f - b.f);
+    const cur = open.shift();
+    if(cur.x === goalX && cur.y === goalY){
+      const out = [];
+      let ck = key(cur.x, cur.y);
+      while(cameFrom.has(ck)){
+        const px = ck % state.mapW, py = Math.floor(ck / state.mapW);
+        out.push({x:(px+0.5)*CFG.tile, y:(py+0.5)*CFG.tile});
+        ck = cameFrom.get(ck);
+      }
+      out.reverse();
+      return out;
+    }
+    for(const [dx, dy] of dirs){
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if(!isWalkable(nx, ny)) continue;
+      if(dx!==0 && dy!==0 && (!isWalkable(cur.x+dx, cur.y) || !isWalkable(cur.x, cur.y+dy))) continue;
+      const nk = key(nx, ny);
+      const tentG = cur.g + Math.hypot(dx, dy);
+      if(tentG < (gScore.get(nk) ?? 1e9)){
+        cameFrom.set(nk, key(cur.x, cur.y));
+        gScore.set(nk, tentG);
+        open.push({x:nx, y:ny, g:tentG, f:tentG + Math.hypot(goalX-nx, goalY-ny)});
+      }
+    }
+  }
+  return [];
+}
+
+/* ============================================================================
+   BOSS DOOR, SUMMONING, SPELLS & COMBAT
+   ============================================================================ */
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> el.style.opacity = '0.55', 2400);
+}
+
+function spawnParticles(x, y, col, count=10, spd=65){
+  for(let i=0;i<count;i++){
+    const a = Math.random()*6.283, v = (0.3 + Math.random()*0.7)*spd;
+    state.particles.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:2+Math.random()*2.2, t:0.5, maxT:0.5, col});
+  }
+}
+
+function tryOpenBossDoor(){
+  const d = state.bossDoor;
+  if(!d || d.open) return false;
+  const distToHero = Math.hypot(state.hero.x - d.x, state.hero.y - d.y);
+  if(distToHero > 130){
+    toast('Move closer to the Boss Gate to unseal it!');
+    const path = findPath(state.hero.x, state.hero.y, d.x, d.y + 42);
+    if(path.length) state.hero.path = path;
+    return true;
+  }
+  d.open = true;
+  state.shake = 0.5;
+  sfx('door');
+  spawnParticles(d.x, d.y, '#ff4d6d', 36, 115);
+  state.circles.push({x:d.x, y:d.y, r:72, shape:'hexagram', c1:'#ff4d6d', c2:'#ffd059', t:1.2, maxT:1.2, rot:0});
+  toast(`BOSS RAID: ${state.world.boss.toUpperCase()} COMMANDS THE SANCTUM!`);
+  return true;
+}
+
+function summonUnit(k){
+  const def = CFG.summons[k];
+  if(!def) return;
+  if(state.summonCds[k] > 0) return toast(`${def.name} recharging (${state.summonCds[k].toFixed(1)}s)`);
+  const used = state.army.reduce((n,u)=> n + u.space, 0);
+  if(used + def.space > CFG.armyMaxBase) return toast(`Army full (${used}/${CFG.armyMaxBase})`);
+  if(state.runSouls < def.cost) return toast(`Need ${def.cost} Run Souls`);
+  if(state.energy < def.energy) return toast(`Need ${def.energy} Energy`);
+
+  state.runSouls -= def.cost;
+  state.energy -= def.energy;
+  state.summonCds[k] = def.summonCd;
+  sfx('summon');
+
+  const rankIdx = save.evo[k] || 0;
+  const rank = RANKS[rankIdx];
+  const ang = Math.random()*6.283;
+  const sx = state.hero.x + Math.cos(ang)*26;
+  const sy = state.hero.y + Math.sin(ang)*26;
+
+  state.circles.push({x:sx, y:sy, r:26, shape:'star8', c1:rank.col, c2:'#8b6cf0', t:0.65, maxT:0.65, rot:0});
+  spawnParticles(sx, sy, rank.col, 14, 55);
+
+  state.army.push({
+    k, rankIdx, role:def.role, name:`${rank.name} ${def.name}`, shape:def.shape, col:rank.col, crown:rank.crown,
+    space:def.space, x:sx, y:sy,
+    hp: Math.round(def.hp * rank.mult), maxHp: Math.round(def.hp * rank.mult),
+    dmg: Math.round(def.dmg * rank.mult),
+    cd:0.2, maxCd:def.cd, range:def.range, sp:def.sp,
+    swing:0, swingAng:0, bob:Math.random()*6.28
+  });
+  toast(`Arise, ${rank.name} ${def.name}!`);
+}
+
+function castSpellAt(spellKey, tx, ty){
+  const sp = CFG.spells[spellKey];
+  if(!sp) return false;
+  if(state.spellCds[spellKey] > 0){
+    toast(`${sp.name} recharging (${state.spellCds[spellKey].toFixed(1)}s)`);
+    state.selectedSpell = null;
+    return false;
+  }
+  if(state.energy < sp.cost){
+    toast(`Need ${sp.cost} Energy`);
+    state.selectedSpell = null;
+    return false;
+  }
+
+  state.energy -= sp.cost;
+  state.spellCds[spellKey] = sp.cd;
+  state.selectedSpell = null;
+  sfx('spell');
+
+  state.circles.push({
+    x: tx, y: ty, r: sp.r, shape: sp.shape, c1: sp.c1, c2: sp.c2,
+    t: spellKey === 'curse' ? 6.0 : 0.85,
+    maxT: spellKey === 'curse' ? 6.0 : 0.85,
+    rot: 0
+  });
+
+  if(spellKey === 'wall'){
+    state.walls.push({x:tx, y:ty, hp:300, maxHp:300, t:9.0});
+    spawnParticles(tx, ty, sp.c2, 14, 55);
+    toast('Bone Wall raised!');
+  } else if(spellKey === 'curse'){
+    let hits = 0;
+    for(const e of state.enemies){
+      if(Math.hypot(e.x - tx, e.y - ty) <= sp.r + e.r){
+        e.curse = 6.0; e.slow = 6.0; hits++;
+      }
+    }
+    spawnParticles(tx, ty, sp.c1, 18, 70);
+    toast(`Abyss Curse afflicted ${hits} foes!`);
+  } else if(spellKey === 'boom'){
+    const nearCorpses = state.corpses.filter(c => Math.hypot(c.x - tx, c.y - ty) <= sp.r);
+    state.corpses = state.corpses.filter(c => !nearCorpses.includes(c));
+    const dmg = Math.round((54 + 34 * Math.min(5, nearCorpses.length)) * (1 + state.floor*0.12));
+    for(const e of state.enemies){
+      if(Math.hypot(e.x - tx, e.y - ty) <= sp.r + e.r) damageEnemy(e, dmg, sp.c1);
+    }
+    spawnParticles(tx, ty, sp.c1, 24, 95);
+    toast(`Corpse Blast (${dmg} DMG)!`);
+  } else if(spellKey === 'step'){
+    if(isWalkable(Math.floor(tx/CFG.tile), Math.floor(ty/CFG.tile))){
+      spawnParticles(state.hero.x, state.hero.y, '#68b5ff', 14, 65);
+      state.hero.x = tx; state.hero.y = ty; state.hero.path = []; state.hero.targetMarker = null;
+      spawnParticles(tx, ty, '#63ffb0', 18, 75);
+      toast('Shadow Step!');
+    }
+  }
+  return true;
+}
+
+function damageEnemy(e, amt, col='#ff9c8a'){
+  if(e.hp <= 0) return;
+  const armorMult = e.role === 'tank' ? 0.78 : 1.0;
+  const finalDmg = Math.max(1, Math.round(amt * armorMult * (e.curse > 0 ? 1.45 : 1)));
+  e.hp -= finalDmg;
+  e.flash = 0.14;
+  sfx('hit');
+  state.floats.push({x:e.x, y:e.y-20, txt:`-${finalDmg}`, col, t:0.8});
+  if(e.hp <= 0){
+    sfx('death');
+    const soulGain = e.boss ? (12 + Math.floor(state.floor*0.5)) : (e.role === 'commander' ? 5 : 2);
+    state.runSouls += soulGain;
+    save.bankSouls += soulGain;
+    persist();
+    state.corpses.push({x:e.x, y:e.y, t:14});
+    spawnParticles(e.x, e.y, e.col, e.boss ? 32 : 12, 85);
+    if(state.focusTarget === e) state.focusTarget = null;
+
+    if(e.boss){
+      state.shake = 0.55;
+      sfx('win');
+      const bossRoom = state.rooms.find(r => r.type === 'boss');
+      state.exitPortal = { x: (bossRoom.cx+0.5)*CFG.tile, y: (bossRoom.cy+0.5)*CFG.tile, rot: 0 };
+      toast(`${e.name} defeated! Step into the Dungeon Exit Portal!`);
+    }
+  }
+}
+
+function completeFloor(){
+  if(state.over) return;
+  state.over = true;
+  sfx('win');
+  const bonus = 10 + state.floor * 2;
+  save.bankSouls += bonus;
+  if(state.floor >= save.unlocked && save.unlocked < 100){
+    save.unlocked = state.floor + 1;
+  }
+  persist();
+  $('endTitle').textContent = `FLOOR ${state.floor} CONQUERED!`;
+  $('endDesc').textContent = `You defeated ${state.world.boss} and harvested +${bonus} Soul Gems (Bank: ${save.bankSouls}). Floor ${save.unlocked} is now unlocked!`;
+  $('nextFloorBtn').style.display = state.floor < 100 ? 'inline-block' : 'none';
+  $('endModal').classList.add('open');
+}
+
+/* ============================================================================
+   INPUT HANDLING & CUSTOM ARROW CURSOR
+   ============================================================================ */
+const cv = $('c');
+let ctx = cv.getContext('2d');
+let viewW = 360, viewH = 520;
+function resizeCanvas(){
+  const r = $('viewport').getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  viewW = r.width; viewH = r.height;
+  cv.width = Math.round(viewW * dpr);
+  cv.height = Math.round(viewH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+new ResizeObserver(resizeCanvas).observe($('viewport'));
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerleave', ()=> state.mouseScreen.inside = false);
+
+let touchDown = null, pinchStartDist = 0, pinchStartZoom = 1;
+const activeTouches = new Map();
+
+cv.addEventListener('pointermove', e=>{
+  const rect = cv.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  state.mouseScreen = { x: sx, y: sy, inside: true };
+  state.mouseWorld = screenToWorld(sx, sy);
+
+  if(e.pointerType === 'touch' && activeTouches.has(e.pointerId)){
+    activeTouches.set(e.pointerId, {sx, sy});
+    if(activeTouches.size === 2 && pinchStartDist > 0){
+      const pts = [...activeTouches.values()];
+      const dist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy);
+      state.cam.zoom = Math.max(1.0, Math.min(2.1, pinchStartZoom * (dist / pinchStartDist)));
+      $('zoomBtn').textContent = state.cam.zoom.toFixed(2) + 'x';
+      return;
+    }
+    if(touchDown && touchDown.id === e.pointerId){
+      const dx = sx - touchDown.sx, dy = sy - touchDown.sy;
+      if(Math.hypot(dx, dy) > 12){
+        touchDown.moved = true;
+        state.hero.path = []; state.hero.targetMarker = null;
+        state.dragJoy = { ox:touchDown.sx, oy:touchDown.sy, cx:sx, cy:sy };
+      }
+    }
+  }
+});
+
+cv.addEventListener('pointerdown', e=>{
+  initAudio();
+  const rect = cv.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  const w = screenToWorld(sx, sy);
+  state.mouseScreen = { x: sx, y: sy, inside: true };
+  state.mouseWorld = w;
+
+  if(e.pointerType === 'mouse'){
+    if(e.button === 2){
+      const path = findPath(state.hero.x, state.hero.y, w.x, w.y);
+      if(path.length){
+        state.hero.path = path;
+        const dest = path[path.length-1];
+        state.hero.targetMarker = { x: dest.x, y: dest.y, pulse: 0 };
+      }
+    } else if(e.button === 0){
+      const d = state.bossDoor;
+      if(d && !d.open && Math.abs(w.x - d.x) <= d.w*0.65 && Math.abs(w.y - d.y) <= 32){
+        tryOpenBossDoor();
+        return;
+      }
+      if(state.selectedSpell){
+        castSpellAt(state.selectedSpell, w.x, w.y);
+      } else {
+        const clickedEnemy = state.enemies.find(en => en.hp > 0 && Math.hypot(en.x - w.x, en.y - w.y) <= en.r + 16);
+        if(clickedEnemy){
+          state.focusTarget = clickedEnemy;
+          toast(`Focus target: ${clickedEnemy.name} (${clickedEnemy.role.toUpperCase()})`);
+        }
+      }
+    }
+    return;
+  }
+
+  cv.setPointerCapture(e.pointerId);
+  activeTouches.set(e.pointerId, {sx, sy});
+  if(activeTouches.size === 2){
+    const pts = [...activeTouches.values()];
+    pinchStartDist = Math.hypot(pts[0].sx - pts[1].sx, pts[0].sy - pts[1].sy);
+    pinchStartZoom = state.cam.zoom;
+    state.dragJoy = null;
+    return;
+  }
+  touchDown = { id:e.pointerId, sx, sy, time:performance.now(), moved:false };
+});
+
+cv.addEventListener('pointerup', e=>{
+  if(e.pointerType !== 'touch') return;
+  activeTouches.delete(e.pointerId);
+  if(activeTouches.size < 2) pinchStartDist = 0;
+  if(touchDown && touchDown.id === e.pointerId){
+    const wasTap = !touchDown.moved && (performance.now() - touchDown.time < 320);
+    if(wasTap){
+      const w = screenToWorld(touchDown.sx, touchDown.sy);
+      const d = state.bossDoor;
+      if(d && !d.open && Math.abs(w.x - d.x) <= d.w*0.65 && Math.abs(w.y - d.y) <= 32){
+        tryOpenBossDoor();
+      } else if(state.selectedSpell){
+        castSpellAt(state.selectedSpell, w.x, w.y);
+      } else {
+        const clickedEnemy = state.enemies.find(en => en.hp > 0 && Math.hypot(en.x - w.x, en.y - w.y) <= en.r + 16);
+        if(clickedEnemy){
+          state.focusTarget = clickedEnemy;
+          toast(`Focus target: ${clickedEnemy.name}`);
+        } else {
+          const path = findPath(state.hero.x, state.hero.y, w.x, w.y);
+          if(path.length){
+            state.hero.path = path;
+            const dest = path[path.length-1];
+            state.hero.targetMarker = { x: dest.x, y: dest.y, pulse: 0 };
+          }
+        }
+      }
+    }
+    state.dragJoy = null;
+    touchDown = null;
+  }
+});
+
+const keys = new Set();
+window.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  keys.add(k);
+  if(k === '1') toggleSpell('wall');
+  if(k === '2') toggleSpell('curse');
+  if(k === '3') toggleSpell('boom');
+  if(k === '4') toggleSpell('step');
+  if(k === 'q') summonUnit('bone');
+  if(k === 'w' && !keys.has('arrowup')) summonUnit('beast');
+  if(k === 'e') summonUnit('knight');
+  if(k === 'r') summonUnit('archer');
+  if(k === 't') summonUnit('mage');
+  if(k === 'y') summonUnit('priest');
+  if(e.key === 'Escape'){ state.selectedSpell = null; toast('Spell cancelled'); }
+});
+window.addEventListener('keyup', e=> keys.delete(e.key.toLowerCase()));
+
+function toggleSpell(k){
+  state.selectedSpell = state.selectedSpell === k ? null : k;
+  const sp = CFG.spells[k];
+  toast(state.selectedSpell ? `${sp.name} armed — Left-Click to cast` : 'Spell cancelled');
+}
+
+/* ============================================================================
+   DARK DUNGEON REBORN ART ENGINE (Summons, Roles, Commanders & Bosses)
+   ============================================================================ */
+const disc=(x,y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill(); };
+const ring=(x,y,r,c,w=2)=>{ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.stroke(); };
+const box=(x,y,w,h,c)=>{ ctx.fillStyle=c; ctx.fillRect(x,y,w,h); };
+const poly=(c,...p)=>{ ctx.fillStyle=c; ctx.beginPath(); p.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q)); ctx.closePath(); ctx.fill(); };
+
+function ink(pts, fill, rim){
+  const trace=()=>{ ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q)); ctx.closePath(); };
+  const xs=pts.map(q=>q[0]), mid=(Math.min(...xs)+Math.max(...xs))/2;
+  trace(); ctx.fillStyle=fill; ctx.fill();
+  ctx.save(); trace(); ctx.clip();
+  box(mid-100, -100, 300, 900, 'rgba(12,0,32,.32)');
+  ctx.restore();
+  trace(); ctx.lineJoin='miter'; ctx.strokeStyle=rim||INK; ctx.lineWidth=rim?1.4:2.1; ctx.stroke();
+}
+function eyes(x,y,d,col){
+  for(const k of [-1,1]){
+    poly(col,[x+k*d*.35,y+1],[x+k*d*1.7,y-d*.55],[x+k*d,y+2.2]);
+    disc(x+k*d*.8,y+.6,1,'#fff');
+  }
+}
+function aura(a,b,r,col,time){
+  ctx.globalAlpha=.3;
+  const p=[[a-r,b+r*.8]];
+  for(let i=0;i<=6;i++){
+    const x=a-r*1.2+i*r*.4;
+    p.push([x, b-r*(i%2?1.9:1.1)-Math.sin(time/130+i*2+a)*r*.18]);
+  }
+  p.push([a+r,b+r*.8]); poly(col,...p); ctx.globalAlpha=1;
+}
+function limb(pts, w){
+  ctx.lineCap='round';
+  for(const [col,lw] of [[INK,w+2.4],['#e9e4d2',w]]){
+    ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath();
+    pts.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q)); ctx.stroke();
+  }
+}
+function skull(x,y,s,soul){
+  ink([[x-s,y-s*.3],[x-s*.6,y-s],[x+s*.6,y-s],[x+s,y-s*.3],[x+s*.6,y+s*.35],[x+s*.45,y+s*.9],[x-s*.45,y+s*.9],[x-s*.6,y+s*.35]],'#e9e4d2');
+  for(const k of [-1,1]){ disc(x+k*s*.42,y-s*.1,s*.32,INK); disc(x+k*s*.42,y-s*.1,s*.17,soul); }
+  poly(INK,[x,y+s*.15],[x-s*.14,y+s*.45],[x+s*.14,y+s*.45]);
+  for(const k of [-1,0,1]) box(x+k*s*.25-.4,y+s*.55,.9,s*.35,INK);
+}
+
+function drawUndead(shape, a, b, r, time, soul='#7ee8c7', crown=false){
+  const P=(...v)=>v.map(([x,y])=>[a+x*r, b+y*r]), w=Math.sin(time/160+a)*.15;
+  ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath(); ctx.ellipse(a,b+r,r*1.2,r*.38,0,0,6.283); ctx.fill();
+  aura(a,b,r*(crown?1.2:1),soul,time);
+  if(shape==='hound'){
+    for(const x of [-.9,-.45,.5,1]) limb(P([x,0],[x-.2,.5],[x,1]),2.4);
+    limb(P([1,0],[.3,-.4],[-.6,-.35]),3.5); limb(P([1,0],[1.6,-.6+w]),2);
+    for(const x of [-.2,.2,.6]) limb(P([x,-.35],[x-.2,.1],[x,.3]),1.8);
+    skull(a-r*.9,b-r*.6,r*.62,soul); limb(P([-1.3,-.25],[-1.8,-.1]),3);
+  } else if(shape==='heavy'){
+    ink(P([-.45,.2],[-.65,1],[-.2,1],[-.05,.3],[.05,.3],[.2,1],[.65,1],[.45,.2]),'#2e293d',soul);
+    ink(P([-.75,-.85],[.75,-.85],[.6,.25],[-.6,.25]),'#252033',soul);
+    for(const d of [-1,1]) ink(P([d*.6,-.95],[d*1.1,-.65],[d*.85,-.2],[d*.5,-.4]),'#3f3852',soul);
+    skull(a,b-r*1.3,r*.55,soul);
+    // Tower Shield + Broadsword
+    ink(P([-1.15,-.8],[-.65,-.95],[-.65,.55],[-.9,.85],[-1.15,.55]),'#3a324d',soul);
+    ink(P([.85,.6],[.85,-1.5],[1.15,-1.8],[1.15,.6]),'#cfe6ff',soul);
+  } else if(shape==='archer'){
+    for(const d of [-1,1]) limb(P([d*.2,.2],[d*.45,.6],[d*.4,1]),2.4);
+    limb(P([0,-.9],[0,.2]),3);
+    ink(P([-.55,-.75],[.55,-.75],[.45,.25],[-.45,.25]),'#1e2923',soul);
+    skull(a,b-r*1.35,r*.5,soul);
+    // Curved Soul Bow
+    ctx.strokeStyle=soul; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.arc(a+r*.55, b-r*.3, r*.85, -1.2, 1.2); ctx.stroke();
+  } else if(shape==='mage' || shape==='priest'){
+    const robe = shape==='priest' ? '#133029' : '#1e1233';
+    ink(P([-.6,1],[-.45,-.75],[.45,-.75],[.6,1],[0,.75]),robe,soul);
+    ink(P([-.55,-.75],[0,-1.65],[.55,-.75]),robe,soul);
+    skull(a,b-r*1.15,r*.46,soul);
+    limb(P([.7,.6],[.7,-1.4]),2); disc(a+r*.7,b-r*1.55,r*.3,shape==='priest'?'#63ffb0':soul);
+  } else {
+    for(const d of [-1,1]){ limb(P([d*.2,.2],[d*.45,.6],[d*.4,1]),2.4); limb(P([d*.45,-.75],[d*.9,-.3],[d*.85,.25]),2.4); }
+    limb(P([0,-.9],[0,.2]),3); limb(P([-.3,.2],[.3,.2]),3.5);
+    for(const [y,x] of [[-.75,.55],[-.45,.48],[-.15,.36]]) limb(P([-x,y+.14],[0,y],[x,y+.14]),1.8);
+    skull(a,b-r*1.4,r*.52,soul);
+    ink(P([.8,.35],[1.05,-1.3],[1.25,-1.7],[1.3,-1.2],[1.05,.4]),'#8d8578');
+  }
+  if(crown){
+    const cy = b - r*(shape==='hound'?1.35:1.95);
+    ink([[a-7,cy],[a-5,cy-7],[a,cy-3],[a+5,cy-7],[a+7,cy]], '#ffd059');
+  }
+}
+
+function drawCreature(shape, a, b, r, c, time){
+  const P=(...v)=>v.map(([x,y])=>[a+x*r, b+y*r]);
+  ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath(); ctx.ellipse(a,b+r,r*1.2,r*.38,0,0,6.283); ctx.fill();
+  const eye = '#ffe14d';
+  if(shape==='hound'){
+    ink(P([-1.4,.3],[-1,-.3],[-.3,-.5],[.3,-.9],[.9,-.3],[1.7,-.7],[1.3,.2],[1.1,1],[.7,.4],[-.5,.4],[-.9,1],[-1,.4]),c);
+    ink(P([-.8,.4],[-1.1,-.4],[-1,-1.4],[-.5,-.9],[0,-.9],[.5,-1.4],[.5,-.3],[-.2,.5]),c);
+    eyes(a-r*.3,b-r*.5,r*.24,eye);
+  } else {
+    const w=0.8;
+    ink(P([-.55,.3],[-.7,1],[-.2,1],[0,.55],[.2,1],[.7,1],[.55,.3]),c);
+    ink(P([-w,-.7],[-.4,-.85],[.4,-.85],[w,-.7],[w*.6,.1],[.55,.5],[-.55,.5],[-w*.6,.1]),c);
+    for(const k of [-1,1]) ink(P([k*w*.8,-.75],[k*(w+.4),-.95],[k*(w+.25),.3],[k*(w+.1),.75],[k*w*.75,.2]),c);
+    ink(P([0,-1.75],[.45,-1.45],[.4,-.95],[0,-.65],[-.4,-.95],[-.45,-1.45]),shape==='skel'?'#eee8d6':c);
+    if(shape!=='skel') for(const k of [-1,1]) ink(P([k*.3,-1.55],[k*.95,-2.05],[k*.5,-1.2]),'#e9dcc0');
+    eyes(a,b-r*1.3,r*.22,eye);
+  }
+}
+
+function gear(g2, a, b, r, c, time, back){
+  const P=(...v)=>v.map(([x,y])=>[a+x*r, b+y*r]);
+  if(back){
+    if(g2==='spikes') for(const k of [-1,0,1]) ink(P([k*.7-.3,-.6],[k*1.3,-2.1],[k*.7+.3,-.6]),'#d8d0bc');
+    return;
+  }
+  if(g2==='blade') ink(P([1.3,.3],[2.1,-1],[1.9,-.1],[1.55,.45]),'#dbe8f5');
+  if(g2==='spear'){ ink(P([1.35,1],[1.45,-2],[1.62,-2],[1.55,1]),'#6b4a30'); ink(P([1.2,-1.9],[1.53,-2.8],[1.85,-1.9]),'#dbe8f5'); }
+  if(g2==='staff'){ ink(P([1.4,1],[1.4,-2],[1.6,-2],[1.6,1]),'#5c3d28'); disc(a+r*1.5,b-r*2.2,r*.35,c); }
+  if(g2==='shield'){ ink(P([-1.4,-.7],[-.8,-.9],[-.8,.6],[-1.1,.9],[-1.4,.6]),'#525b6e','#ffd059'); }
+  if(g2==='bow'){ ctx.strokeStyle='#d4a373'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(a+r*1.0,b-r*.3,r*1.1,-1.2,1.2); ctx.stroke(); }
+  if(g2==='claw') for(const k of [-1,1]) for(const i of [0,1,2]) ink(P([k*(1+i*.2),.3],[k*(1.35+i*.3),1.05],[k*(1.2+i*.2),.3]),'#eee8d6');
+}
+
+function drawManhwaBoss(m, a, b, time){
+  const r=m.r, c=m.col;
+  aura(a,b,r*1.25,c,time);
+  ctx.strokeStyle=c; ctx.lineWidth=1.2;
+  for(let i=0;i<10;i++){
+    const g2=i*.628+time/900;
+    ctx.beginPath(); ctx.moveTo(a+Math.cos(g2)*r*1.5,b+Math.sin(g2)*r*1.2); ctx.lineTo(a+Math.cos(g2)*r*2,b+Math.sin(g2)*r*1.6); ctx.stroke();
+  }
+  drawCreature(m.shape, a, b, r*1.15, c, time);
+}
+
+function makePortrait(shape, col, crown=false){
+  const c = document.createElement('canvas'); c.width = c.height = 120;
+  const main = ctx;
+  ctx = c.getContext('2d');
+  drawUndead(shape, 60, 84, 27, 0, col, crown);
+  ctx = main;
+  return c.toDataURL();
+}
+
+function rebuildArmyBar(){
+  const row = $('armyRow');
+  row.innerHTML = '';
+  Object.entries(CFG.summons).forEach(([k, def])=>{
+    const rankIdx = save.evo[k] || 0;
+    const rank = RANKS[rankIdx];
+    const btn = document.createElement('button');
+    btn.className = 'army-card';
+    btn.id = 'sum_' + k;
+    btn.style.setProperty('--tc', rank.col);
+    btn.innerHTML = `
+      <span class="tier-tag">[${def.key}] ${rank.name}</span>
+      <span class="role-tag">${def.role}</span>
+      <span class="slot-tag">${def.space}▣</span>
+      <img src="${makePortrait(def.shape, rank.col, rank.crown)}" alt="${def.name}">
+      <b>${def.name}</b>
+      <span class="price"><span class="s">◆${def.cost}</span><span class="m">⚡${def.energy}</span></span>
+      <div class="cd-sweep"></div>
+      <div class="cd-num"></div>
+    `;
+    btn.onclick = ()=> summonUnit(k);
+    row.appendChild(btn);
+  });
+
+  const orderBtn = document.createElement('button');
+  orderBtn.id = 'orderBtn';
+  orderBtn.innerHTML = state.armyHold ? `<b>HOLD</b><span>Guard Spot</span>` : `<b>FOLLOW</b><span>Army Order</span>`;
+  orderBtn.onclick = ()=>{
+    if(state.armyHold){
+      state.armyHold = null;
+      orderBtn.innerHTML = `<b>FOLLOW</b><span>Army Order</span>`;
+      toast('Army following Necromancer');
+    } else {
+      state.armyHold = { x: state.hero.x, y: state.hero.y };
+      orderBtn.innerHTML = `<b>HOLD</b><span>Guard Spot</span>`;
+      toast('Army holding tactical formation');
+    }
+  };
+  row.appendChild(orderBtn);
+}
+
+Object.entries(CFG.spells).forEach(([k, sp])=>{
+  const btn = document.createElement('button');
+  btn.className = 'sp-card';
+  btn.id = 'sp_' + k;
+  btn.innerHTML = `
+    <span class="sp-key">[${sp.key}]</span>
+    <span class="sp-cost">⚡${sp.cost}</span>
+    <span class="sp-name" style="color:${sp.c1}">${sp.name}</span>
+    <span class="sp-cd">${sp.cd}s</span>
+    <div class="cd-sweep"></div>
+    <div class="cd-num"></div>
+  `;
+  btn.onclick = ()=> toggleSpell(k);
+  $('spellRow').appendChild(btn);
+});
+
+/* ============================================================================
+   100-FLOOR TOWER MENU & EVOLUTION ARMORY UI
+   ============================================================================ */
+function openTowerMenu(){
+  $('towerProgTxt').textContent = `Highest Unlocked Floor: ${save.unlocked} / 100 · Current: Floor ${state.floor} (${state.world.name})`;
+  const list = $('towerList');
+  list.innerHTML = '';
+  WORLDS.forEach((w, wi)=>{
+    const sec = document.createElement('div');
+    sec.className = 'world-sec';
+    sec.innerHTML = `<div class="world-title" style="color:${w.bCol}"><span>World ${wi+1}: ${w.name} (Floors ${w.floors})</span><span>Boss: ${w.boss}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'fl-grid';
+    for(let f = wi*10 + 1; f <= (wi+1)*10; f++){
+      const b = document.createElement('button');
+      const unlocked = f <= save.unlocked;
+      b.className = 'fl-btn' + (f%10===0 ? ' boss' : '') + (f===state.floor ? ' cur' : '') + (f<save.unlocked ? ' done' : '');
+      b.textContent = unlocked ? (f%10===0 ? `👑${f}` : f) : '🔒';
+      b.disabled = !unlocked;
+      b.onclick = ()=>{
+        $('towerModal').classList.remove('open');
+        state = buildFloor(f);
+        toast(`Entered Floor ${f}: ${getWorld(f).name}`);
+      };
+      grid.appendChild(b);
+    }
+    sec.appendChild(grid);
+    list.appendChild(sec);
+  });
+  $('towerModal').classList.add('open');
+}
+
+function openEvoMenu(){
+  $('evoSoulTxt').textContent = `Harvested Soul Bank: ${save.bankSouls} Souls`;
+  const list = $('evoList');
+  list.innerHTML = '';
+  Object.entries(CFG.summons).forEach(([k, def])=>{
+    const rankIdx = save.evo[k] || 0;
+    const rank = RANKS[rankIdx];
+    const nextRank = RANKS[rankIdx + 1];
+    const evoCost = Math.round(def.evoCost * Math.pow(1.65, rankIdx));
+
+    const card = document.createElement('div');
+    card.className = 'evo-card';
+    card.style.setProperty('--tc', rank.col);
+    card.innerHTML = `
+      <img src="${makePortrait(def.shape, rank.col, rank.crown)}" alt="${def.name}">
+      <div class="evo-info">
+        <b>${rank.name} ${def.name} <span style="color:${rank.col}">(${def.role} · Rank ${rankIdx+1}/5)</span></b>
+        <span>HP: ${Math.round(def.hp*rank.mult)} · ATK: ${Math.round(def.dmg*rank.mult)} · Cost: ${def.cost}◆</span>
+        <span class="evo-skill">${def.skill}</span>
+        ${nextRank
+          ? `<button class="btn-soul" style="margin-top:4px" ${save.bankSouls < evoCost ? 'disabled' : ''}>Evolve to ${nextRank.name} (${evoCost} Souls)</button>`
+          : `<span style="color:var(--gold);font-weight:800;margin-top:4px">MAX MONARCH RANK ACHIEVED</span>`
+        }
+      </div>
+    `;
+    if(nextRank){
+      card.querySelector('button').onclick = ()=>{
+        if(save.bankSouls >= evoCost){
+          save.bankSouls -= evoCost;
+          save.evo[k] = rankIdx + 1;
+          persist();
+          sfx('win');
+          rebuildArmyBar();
+          openEvoMenu();
+          toast(`${def.name} evolved to ${nextRank.name}!`);
+        }
+      };
+    }
+    list.appendChild(card);
+  });
+  $('evoModal').classList.add('open');
+}
+
+$('towerBtn').onclick = openTowerMenu;
+$('closeTowerBtn').onclick = ()=> $('towerModal').classList.remove('open');
+$('testUnlockBtn').onclick = ()=>{
+  save.unlocked = 100; save.bankSouls += 180; persist();
+  openTowerMenu();
+  toast('Test Mode: All 100 Floors unlocked & +180 Souls granted!');
+};
+
+$('evoBtn').onclick = openEvoMenu;
+$('closeEvoBtn').onclick = ()=> $('evoModal').classList.remove('open');
+$('grantSoulsBtn').onclick = ()=>{ save.bankSouls += 60; persist(); openEvoMenu(); };
+
+$('nextFloorBtn').onclick = ()=>{
+  $('endModal').classList.remove('open');
+  state = buildFloor(Math.min(100, state.floor + 1));
+};
+$('endEvoBtn').onclick = ()=>{ $('endModal').classList.remove('open'); openEvoMenu(); };
+$('retryFloorBtn').onclick = ()=>{ $('endModal').classList.remove('open'); state = buildFloor(state.floor); };
+
+$('camModeBtn').onclick = ()=>{
+  state.cam.pitch = state.cam.pitch < 0.9 ? 1.0 : 0.72;
+  $('camModeBtn').textContent = state.cam.pitch < 0.9 ? '2.5D View' : 'Top View';
+};
+$('zoomBtn').onclick = ()=>{
+  state.cam.zoom = state.cam.zoom < 1.75 ? 1.95 : 1.55;
+  $('zoomBtn').textContent = state.cam.zoom.toFixed(2) + 'x';
+};
+$('muteBtn').onclick = ()=>{
+  muted = !muted;
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+};
+
+/* ============================================================================
+   SIMULATION UPDATE (Tactical Roles, Ranged Kiting, Commanders & Boss Commands)
+   ============================================================================ */
+function moveHeroWithCollision(dx, dy, dt){
+  const h = state.hero;
+  const len = Math.hypot(dx, dy);
+  if(len < 0.001) return;
+  const nx = dx / len, ny = dy / len;
+  h.facing = Math.atan2(ny, nx);
+  const step = CFG.heroSpeed * dt;
+  const rad = 10;
+
+  const tryX = h.x + nx * step;
+  if(
+    isWalkable(Math.floor((tryX - rad)/CFG.tile), Math.floor((h.y - rad)/CFG.tile)) &&
+    isWalkable(Math.floor((tryX + rad)/CFG.tile), Math.floor((h.y - rad)/CFG.tile)) &&
+    isWalkable(Math.floor((tryX - rad)/CFG.tile), Math.floor((h.y + rad)/CFG.tile)) &&
+    isWalkable(Math.floor((tryX + rad)/CFG.tile), Math.floor((h.y + rad)/CFG.tile))
+  ){ h.x = tryX; }
+
+  const tryY = h.y + ny * step;
+  if(
+    isWalkable(Math.floor((h.x - rad)/CFG.tile), Math.floor((tryY - rad)/CFG.tile)) &&
+    isWalkable(Math.floor((h.x + rad)/CFG.tile), Math.floor((tryY - rad)/CFG.tile)) &&
+    isWalkable(Math.floor((h.x - rad)/CFG.tile), Math.floor((tryY + rad)/CFG.tile)) &&
+    isWalkable(Math.floor((h.x + rad)/CFG.tile), Math.floor((tryY + rad)/CFG.tile))
+  ){ h.y = tryY; }
+
+  h.bob += dt * 11;
+  h.stepT -= dt;
+  if(h.stepT <= 0){ h.stepT = 0.34; sfx('step'); }
+}
+
+function update(dt){
+  if(state.over) return;
+  const h = state.hero;
+  if(state.shake > 0) state.shake = Math.max(0, state.shake - dt);
+  if(state.bossDoor) state.bossDoor.pulse += dt * 4;
+  if(state.exitPortal) state.exitPortal.rot += dt * 2.5;
+
+  state.energy = Math.min(CFG.energyMax, state.energy + CFG.energyRegen * dt);
+  for(const k in state.spellCds) state.spellCds[k] = Math.max(0, state.spellCds[k] - dt);
+  for(const k in state.summonCds) state.summonCds[k] = Math.max(0, state.summonCds[k] - dt);
+
+  // 1. Hero Movement
+  let kx = 0, ky = 0;
+  if(keys.has('arrowup')) ky -= 1;
+  if(keys.has('arrowdown')) ky += 1;
+  if(keys.has('arrowleft')) kx -= 1;
+  if(keys.has('arrowright')) kx += 1;
+
+  if(kx !== 0 || ky !== 0){
+    h.path = []; h.targetMarker = null;
+    moveHeroWithCollision(kx, ky, dt);
+  } else if(state.dragJoy){
+    const jx = state.dragJoy.cx - state.dragJoy.ox;
+    const jy = state.dragJoy.cy - state.dragJoy.oy;
+    if(Math.hypot(jx, jy) > 8) moveHeroWithCollision(jx, jy, dt);
+  } else if(h.path.length){
+    const wp = h.path[0];
+    const dx = wp.x - h.x, dy = wp.y - h.y, d = Math.hypot(dx, dy);
+    if(d < 6){
+      h.path.shift();
+      if(!h.path.length) h.targetMarker = null;
+    } else {
+      moveHeroWithCollision(dx, dy, dt);
+    }
+  }
+  if(h.targetMarker) h.targetMarker.pulse += dt * 5;
+
+  if(state.exitPortal && Math.hypot(h.x - state.exitPortal.x, h.y - state.exitPortal.y) < 30){
+    completeFloor();
+    return;
+  }
+
+  // 2. Local Exploration Fog (Tighter radius so player discovers rooms as they walk)
+  const htx = Math.floor(h.x / CFG.tile), hty = Math.floor(h.y / CFG.tile);
+  const sr = Math.ceil(CFG.sightRadius);
+  for(let y=0; y<state.mapH; y++){
+    for(let x=0; x<state.mapW; x++){
+      if(state.fog[y][x] === 2) state.fog[y][x] = 1;
+    }
+  }
+  for(let dy=-sr; dy<=sr; dy++){
+    for(let dx=-sr; dx<=sr; dx++){
+      const nx = htx + dx, ny = hty + dy;
+      if(nx>=0 && ny>=0 && nx<state.mapW && ny<state.mapH && Math.hypot(dx, dy) <= CFG.sightRadius){
+        state.fog[ny][nx] = 2;
+      }
+    }
+  }
+
+  const curRoom = state.rooms.find(r => htx>=r.x && htx<r.x+r.w && hty>=r.y && hty<r.y+r.h);
+  $('roomTag').textContent = curRoom ? `${curRoom.name}` : 'Winding Tunnel';
+
+  if(state.exitPortal) $('objBanner').textContent = 'Objective: Walk into Dungeon Exit Portal!';
+  else if(state.bossDoor && !state.bossDoor.open) $('objBanner').textContent = 'Objective: Reach & Click Sealed Boss Gate';
+  else $('objBanner').textContent = `BOSS RAID: Defeat ${state.world.boss}!`;
+
+  for(const m of state.motes){
+    m.y -= m.sp * dt;
+    m.x += Math.sin(m.ph += dt * 1.8) * 9 * dt;
+    if(m.y < 0){ m.y = state.mapH * CFG.tile; m.x = Math.random() * state.mapW * CFG.tile; }
+  }
+
+  // 3. Summoned Army Tactical AI (Tanks front, Melee flank, Archers/Mages backline, Priests heal)
+  const anchor = state.armyHold || h;
+  state.army.forEach((u, idx)=>{
+    u.bob += dt * 9;
+    u.cd = Math.max(0, u.cd - dt);
+    u.swing = Math.max(0, u.swing - dt);
+
+    // Abyssal Priest heals injured allies & Necromancer
+    if(u.shape === 'priest'){
+      if(u.cd <= 0){
+        let lowest = h.hp < h.maxHp ? h : null;
+        let lowestRatio = h.hp / h.maxHp;
+        for(const ally of state.army){
+          const r = ally.hp / ally.maxHp;
+          if(r < lowestRatio && Math.hypot(ally.x - u.x, ally.y - u.y) <= u.range){
+            lowestRatio = r; lowest = ally;
+          }
+        }
+        if(lowest && lowestRatio < 0.96){
+          u.cd = u.maxCd;
+          const heal = Math.round(u.dmg * 1.4);
+          lowest.hp = Math.min(lowest.maxHp, lowest.hp + heal);
+          state.floats.push({x:lowest.x, y:lowest.y-22, txt:`+${heal}`, col:'#63ffb0', t:0.8});
+          spawnParticles(lowest.x, lowest.y, '#63ffb0', 8, 40);
+        }
+      }
+    }
+
+    let target = state.focusTarget && state.focusTarget.hp > 0 && Math.hypot(state.focusTarget.x - anchor.x, state.focusTarget.y - anchor.y) < 280
+      ? state.focusTarget : null;
+    if(!target){
+      let bestD = u.range > 100 ? 220 : 185;
+      for(const e of state.enemies){
+        if(e.hp <= 0) continue;
+        if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
+        const d = Math.hypot(e.x - u.x, e.y - u.y);
+        if(d < bestD){ bestD = d; target = e; }
+      }
+    }
+
+    // Role-based formation offset around Necromancer
+    const roleRadius = u.role === 'Tank' ? 38 : (u.role === 'Ranged' || u.role === 'Mage' || u.role === 'Healer' ? 24 : 30);
+    const roleBiasY  = u.role === 'Tank' ? -24 : (u.role === 'Ranged' || u.role === 'Healer' ? 18 : -8);
+    let gx = anchor.x + Math.cos(idx * 1.35) * roleRadius;
+    let gy = anchor.y + Math.sin(idx * 1.35) * roleRadius + roleBiasY;
+
+    if(target && Math.hypot(u.x - anchor.x, u.y - anchor.y) < 290){
+      const d = Math.hypot(target.x - u.x, target.y - u.y);
+      if(d <= u.range + target.r){
+        if(u.cd <= 0 && u.shape !== 'priest'){
+          u.cd = u.maxCd;
+          u.swing = 0.2;
+          u.swingAng = Math.atan2(target.y - u.y, target.x - u.x);
+          if(u.shape === 'archer' || u.shape === 'mage'){
+            sfx(u.shape === 'archer' ? 'arrow' : 'shot');
+            state.shots.push({
+              x:u.x, y:u.y-12, tx:target.x, ty:target.y, target,
+              dmg:u.dmg, col:u.col, r: u.shape === 'mage' ? 5 : 3.5,
+              splash: u.shape === 'mage' ? 36 : 0, hostile: false
+            });
+          } else {
+            damageEnemy(target, u.dmg, u.col);
+            if(u.k === 'bone' && u.rankIdx >= 1){
+              for(const other of state.enemies){
+                if(other !== target && other.hp > 0 && Math.hypot(other.x - target.x, other.y - target.y) < 36){
+                  damageEnemy(other, Math.round(u.dmg * 0.45), u.col);
+                }
+              }
+            }
+          }
+        }
+        // Ranged units backstep if enemy gets too close
+        if((u.shape === 'archer' || u.shape === 'mage') && d < 75){
+          gx = u.x - (target.x - u.x);
+          gy = u.y - (target.y - u.y);
+        } else {
+          return;
+        }
+      } else {
+        gx = target.x; gy = target.y;
+      }
+    }
+
+    let sx = 0, sy = 0;
+    for(const other of state.army){
+      if(other === u) continue;
+      const od = Math.hypot(u.x - other.x, u.y - other.y);
+      if(od > 0 && od < 22){ sx += (u.x - other.x)/od * 35; sy += (u.y - other.y)/od * 35; }
+    }
+
+    const dx = gx - u.x + sx*dt, dy = gy - u.y + sy*dt, dist = Math.hypot(dx, dy);
+    if(dist > 4){
+      const step = Math.min(dist, u.sp * dt);
+      const nx = u.x + (dx/dist)*step, ny = u.y + (dy/dist)*step;
+      if(isWalkable(Math.floor(nx/CFG.tile), Math.floor(ny/CFG.tile))){ u.x = nx; u.y = ny; }
+    }
+  });
+
+  // 4. Hero Automatic Soul Bolt
+  h.boltCd = Math.max(0, h.boltCd - dt);
+  if(h.boltCd <= 0){
+    let target = state.focusTarget && state.focusTarget.hp > 0 && Math.hypot(state.focusTarget.x - h.x, state.focusTarget.y - h.y) <= CFG.boltRange
+      ? state.focusTarget : null;
+    if(!target){
+      let bestD = CFG.boltRange;
+      for(const e of state.enemies){
+        if(e.hp <= 0) continue;
+        if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
+        const d = Math.hypot(e.x - h.x, e.y - h.y);
+        if(d < bestD){ bestD = d; target = e; }
+      }
+    }
+    if(target){
+      h.boltCd = CFG.boltCd;
+      sfx('shot');
+      const boltDmg = Math.round(CFG.boltDmg * (1 + state.floor * 0.12));
+      state.shots.push({x:h.x, y:h.y-14, tx:target.x, ty:target.y, target, dmg:boltDmg, col:'#a58cff', r:4, hostile:false});
+    }
+  }
+
+  // 5. Smart Enemy AI (Range-aware, Commanders rally squads, Boss commands reinforcements)
+  for(const e of state.enemies){
+    if(e.hp <= 0) continue;
+    e.bob += dt * 7;
+    e.cd = Math.max(0, e.cd - dt);
+    e.cmdCd = Math.max(0, e.cmdCd - dt);
+    e.rallied = Math.max(0, e.rallied - dt);
+    e.atkAnim = Math.max(0, e.atkAnim - dt);
+    e.flash = Math.max(0, e.flash - dt);
+    e.curse = Math.max(0, e.curse - dt);
+    e.slow = Math.max(0, e.slow - dt);
+
+    if(state.bossDoor && !state.bossDoor.open && e.y < state.bossDoor.y) continue;
+
+    // Pick target: Dread Knights (Tanks) draw extra aggro within 95px
+    let nearest = h, bestD = Math.hypot(h.x - e.x, h.y - e.y);
+    for(const u of state.army){
+      const ud = Math.hypot(u.x - e.x, u.y - e.y);
+      const effectiveD = u.role === 'Tank' ? ud * 0.65 : ud;
+      if(effectiveD < bestD){ bestD = ud; nearest = u; }
+    }
+
+    const aggroRange = e.rallied > 0 ? 320 : (e.role === 'commander' || e.boss ? 235 : 195);
+    if(bestD < aggroRange){
+      // Commander & Boss War-Command Skill: rallies nearby monsters to charge & gain haste
+      if((e.role === 'commander' || e.boss) && e.cmdCd <= 0){
+        e.cmdCd = e.boss ? 6.5 : 8.0;
+        sfx('rally');
+        state.circles.push({x:e.x, y:e.y, r:120, shape:'hexagram', c1:'#ff4d6d', c2:'#ffd059', t:0.9, maxT:0.9, rot:0});
+        for(const ally of state.enemies){
+          if(ally.hp > 0 && Math.hypot(ally.x - e.x, ally.y - e.y) < 190){
+            ally.rallied = 4.5;
+          }
+        }
+        if(e.boss && state.enemies.length < 10){
+          const guardDef = state.world.mobs[2];
+          state.enemies.push({
+            name:guardDef.name, role:guardDef.role, shape:guardDef.shape, gearType:guardDef.gear, col:guardDef.col,
+            hp:Math.round(guardDef.hp*(1+state.floor*0.2)), maxHp:Math.round(guardDef.hp*(1+state.floor*0.2)),
+            dmg:Math.round(guardDef.dmg*(1+state.floor*0.14)), sp:guardDef.sp, range:guardDef.range,
+            r:12, boss:false, squadId:999, x:e.x+(Math.random()-0.5)*50, y:e.y+25,
+            cd:0.5, cmdCd:5, rallied:4.5, atkAnim:0, flash:0, bob:0, curse:0, slow:0
+          });
+          toast(`${e.name} roars a Royal Command and summons guards!`);
+        } else {
+          state.floats.push({x:e.x, y:e.y-28, txt:'ATTACK!', col:'#ffd059', t:0.9});
+        }
+      }
+
+      const atkReach = e.range + 14;
+      const haste = e.rallied > 0 ? 1.28 : 1.0;
+
+      if(bestD > atkReach){
+        const dx = nearest.x - e.x, dy = nearest.y - e.y;
+        const spd = e.sp * haste * (e.slow > 0 ? 0.5 : 1) * dt;
+        const nx = e.x + (dx/bestD)*spd, ny = e.y + (dy/bestD)*spd;
+        if(isWalkable(Math.floor(nx/CFG.tile), Math.floor(ny/CFG.tile))){ e.x = nx; e.y = ny; }
+      } else {
+        // Ranged & Mage monsters kite backward if player/summons get inside 70px
+        if((e.role === 'ranged' || e.role === 'mage') && bestD < 70){
+          const dx = e.x - nearest.x, dy = e.y - nearest.y;
+          const spd = e.sp * 0.8 * dt;
+          const nx = e.x + (dx/bestD)*spd, ny = e.y + (dy/bestD)*spd;
+          if(isWalkable(Math.floor(nx/CFG.tile), Math.floor(ny/CFG.tile))){ e.x = nx; e.y = ny; }
+        }
+        if(e.cd <= 0){
+          e.cd = (e.role === 'ranged' || e.role === 'mage' ? 1.35 : 1.05) / haste;
+          e.atkAnim = 0.22;
+          const hitDmg = Math.round(e.dmg * haste);
+          if(e.role === 'ranged' || e.role === 'mage'){
+            state.shots.push({
+              x:e.x, y:e.y-10, tx:nearest.x, ty:nearest.y, target:nearest,
+              dmg:hitDmg, col:e.col, r: e.role === 'mage' ? 5 : 3.5, hostile:true
+            });
+          } else {
+            nearest.hp = Math.max(0, nearest.hp - hitDmg);
+            state.floats.push({x:nearest.x, y:nearest.y-20, txt:`-${hitDmg}`, col:'#ff4d6d', t:0.8});
+          }
+        }
+      }
+    }
+  }
+
+  if(h.hp <= 0 && !state.over){
+    state.over = true;
+    sfx('death');
+    $('endTitle').textContent = 'NECROMANCER FALLEN';
+    $('endDesc').textContent = `Defeated on Floor ${state.floor} (${state.world.name}). Your harvested souls remain in your Soul Bank (${save.bankSouls}) to evolve your army!`;
+    $('nextFloorBtn').style.display = 'none';
+    $('endModal').classList.add('open');
+    return;
+  }
+
+  state.army = state.army.filter(u => u.hp > 0);
+
+  // 6. Projectiles, Magic Circles & Particles
+  for(const s of state.shots){
+    const tx = s.target && s.target.hp > 0 ? s.target.x : s.tx;
+    const ty = s.target && s.target.hp > 0 ? s.target.y : s.ty;
+    const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), v = 310 * dt;
+    if(d <= v){
+      if(s.hostile){
+        if(s.target && s.target.hp > 0){
+          s.target.hp = Math.max(0, s.target.hp - s.dmg);
+          state.floats.push({x:s.target.x, y:s.target.y-20, txt:`-${s.dmg}`, col:'#ff4d6d', t:0.8});
+        }
+      } else {
+        if(s.target && s.target.hp > 0) damageEnemy(s.target, s.dmg, s.col);
+        if(s.splash > 0){
+          for(const other of state.enemies){
+            if(other !== s.target && other.hp > 0 && Math.hypot(other.x - tx, other.y - ty) <= s.splash){
+              damageEnemy(other, Math.round(s.dmg * 0.5), s.col);
+            }
+          }
+        }
+      }
+      spawnParticles(tx, ty, s.col, 6, 45);
+      s.done = true;
+    } else {
+      s.x += (dx/d)*v; s.y += (dy/d)*v;
+    }
+  }
+  state.shots = state.shots.filter(s => !s.done);
+  state.enemies = state.enemies.filter(e => e.hp > 0);
+
+  for(const c of state.circles){ c.t -= dt; c.rot += dt * 1.4; }
+  state.circles = state.circles.filter(c => c.t > 0);
+
+  for(const w of state.walls) w.t -= dt;
+  state.walls = state.walls.filter(w => w.t > 0 && w.hp > 0);
+
+  for(const p of state.particles){ p.t -= dt; p.x += p.vx*dt; p.y += p.vy*dt; }
+  state.particles = state.particles.filter(p => p.t > 0);
+
+  for(const f of state.floats){ f.t -= dt; f.y -= 24*dt; }
+  state.floats = state.floats.filter(f => f.t > 0);
+
+  // 7. Smooth Over-the-Shoulder Camera Following Hero
+  const z = state.cam.zoom;
+  const p = state.cam.pitch;
+  const halfW = (viewW / 2) / z, halfH = (viewH / 2) / (z * p);
+  const maxW = state.mapW * CFG.tile, maxH = state.mapH * CFG.tile;
+  const targetCamX = Math.max(halfW, Math.min(maxW - halfW, h.x));
+  const targetCamY = Math.max(halfH, Math.min(maxH - halfH, h.y - 36));
+  state.cam.x += (targetCamX - state.cam.x) * Math.min(1, dt * 8);
+  state.cam.y += (targetCamY - state.cam.y) * Math.min(1, dt * 8);
+}
+
+/* ============================================================================
+   2.5D OVER-THE-SHOULDER MANHWA RENDERER
+   ============================================================================ */
+function drawManhwaMagicCircle(c){
+  const alpha = Math.min(1, c.t * 2.2);
+  ctx.save();
+  ctx.translate(c.x, c.y);
+
+  ctx.globalAlpha = 0.14 * alpha;
+  disc(0, 0, c.r, c.c1);
+  ctx.globalAlpha = 0.92 * alpha;
+
+  ring(0, 0, c.r, INK, 4.2);
+  ring(0, 0, c.r, c.c1, 2.0);
+  ring(0, 0, c.r * 0.85, c.c2, 1.2);
+
+  for(let i=0; i<4; i++){
+    const a = c.rot * 0.6 + i * (Math.PI/2);
+    const nx = Math.cos(a) * c.r, ny = Math.sin(a) * c.r;
+    disc(nx, ny, 3.6, INK);
+    disc(nx, ny, 2.0, c.c2);
+  }
+
+  ctx.rotate(c.rot);
+  ctx.lineJoin = 'miter';
+
+  const strokeCleanShape = (drawFn) => {
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.4; drawFn(); ctx.stroke();
+    ctx.strokeStyle = c.c2; ctx.lineWidth = 1.6; drawFn(); ctx.stroke();
+  };
+
+  if(c.shape === 'rect'){
+    const s = c.r * 0.56;
+    strokeCleanShape(()=>{
+      ctx.beginPath(); ctx.rect(-s, -s, s*2, s*2);
+      ctx.moveTo(0, -c.r*0.82); ctx.lineTo(c.r*0.82, 0); ctx.lineTo(0, c.r*0.82); ctx.lineTo(-c.r*0.82, 0); ctx.closePath();
+    });
+  } else if(c.shape === 'hexagram'){
+    strokeCleanShape(()=>{
+      ctx.beginPath();
+      for(let t=0; t<2; t++){
+        for(let i=0; i<3; i++){
+          const a = t*Math.PI + i*(Math.PI*2/3);
+          const px = Math.cos(a)*c.r*0.82, py = Math.sin(a)*c.r*0.82;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.closePath();
+      }
+    });
+    disc(0, 0, 5, INK); disc(0, 0, 2.5, c.c2);
+  } else if(c.shape === 'star8'){
+    strokeCleanShape(()=>{
+      ctx.beginPath();
+      for(let i=0; i<16; i++){
+        const rad = i%2===0 ? c.r*0.84 : c.r*0.32;
+        const a = i*(Math.PI/8);
+        const px = Math.cos(a)*rad, py = Math.sin(a)*rad;
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+    });
+  } else if(c.shape === 'diamond'){
+    strokeCleanShape(()=>{
+      ctx.beginPath();
+      ctx.moveTo(0, -c.r*0.85); ctx.lineTo(c.r*0.55, 0); ctx.lineTo(0, c.r*0.85); ctx.lineTo(-c.r*0.55, 0); ctx.closePath();
+    });
+  }
+  ctx.restore();
+}
+
+function drawBossDoor(d){
+  if(d.open) return;
+  const x = d.x, y = d.y, w = d.w;
+  const glowR = 36 + Math.sin(d.pulse)*5;
+
+  const gr = ctx.createRadialGradient(x, y, 4, x, y, glowR*1.6);
+  gr.addColorStop(0, 'rgba(255, 77, 109, 0.48)');
+  gr.addColorStop(1, 'rgba(255, 77, 109, 0)');
+  ctx.fillStyle = gr;
+  ctx.beginPath(); ctx.arc(x, y, glowR*1.6, 0, 6.283); ctx.fill();
+
+  ink([[x-w/2, y-16], [x-2, y-16], [x-2, y+16], [x-w/2, y+16]], '#261a2e', '#ff4d6d');
+  ink([[x+2, y-16], [x+w/2, y-16], [x+w/2, y+16], [x+2, y+16]], '#261a2e', '#ff4d6d');
+
+  ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x-w/2+4, y-11); ctx.lineTo(x+w/2-4, y+11);
+  ctx.moveTo(x-w/2+4, y+11); ctx.lineTo(x+w/2-4, y-11); ctx.stroke();
+
+  skull(x, y, 8.5, '#ff4d6d');
+  ctx.font = '900 10.5px system-ui'; ctx.textAlign = 'center';
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.strokeText('CLICK TO OPEN BOSS GATE', x, y - 22);
+  ctx.fillStyle = '#ffd059';
+  ctx.fillText('CLICK TO OPEN BOSS GATE', x, y - 22);
+}
+
+function drawExitPortal(p, time){
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  drawManhwaMagicCircle({x:0, y:0, r:38, shape:'star8', c1:'#63ffb0', c2:'#7ef9ff', t:1, rot:p.rot});
+  disc(0, 0, 15 + Math.sin(time/120)*2, 'rgba(99,255,176,0.45)');
+  ctx.font = '900 11px system-ui'; ctx.textAlign = 'center';
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.strokeText('EXIT PORTAL', 0, -44);
+  ctx.fillStyle = '#63ffb0';
+  ctx.fillText('EXIT PORTAL', 0, -44);
+  ctx.restore();
+}
+
+function drawNecromancer(h, time){
+  const hx = h.x, hy = h.y, sw = Math.sin(h.bob)*2.5, G = '#63ffb0';
+  ctx.save(); ctx.translate(hx, hy+8); ctx.scale(1, 0.36);
+  ring(0, 0, 26, G, 2); ring(0, 0, 19, '#8b6cf0', 1.4);
+  ctx.restore();
+
+  aura(hx, hy-6, 14, '#7a3cff', time);
+  ink([[hx-7,hy-20],[hx+7,hy-20],[hx+15+sw,hy+9],[hx+6,hy+4],[hx,hy+10],[hx-6,hy+4],[hx-15+sw,hy+9]], '#2a1148', '#a77bff');
+  ink([[hx-4,hy-15],[hx+4,hy-15],[hx+3,hy+2],[hx-3,hy+2]], '#0d0816');
+  ink([[hx,hy-32],[hx+8,hy-24],[hx+7,hy-15],[hx,hy-12],[hx-7,hy-15],[hx-8,hy-24]], '#1a0d2e', '#a77bff');
+  skull(hx, hy-21, 5.2, G);
+  for(const d of [-1,1]){
+    ink([[hx+d*5,hy-27],[hx+d*13,hy-35],[hx+d*9,hy-24]], '#cfc6b4');
+    skull(hx+d*10, hy-14, 3.8, '#b794ff');
+  }
+  limb([[hx+14,hy+8],[hx+14,hy-24]], 1.8);
+  skull(hx+14, hy-27, 4.2, G);
+  disc(hx-15, hy-17+sw*0.4, 3.5+Math.sin(time/110), G);
+  disc(hx-15, hy-17+sw*0.4, 1.5, '#fff');
+}
+
+function drawArrowMarker(x, y, pulse){
+  const bounce = Math.sin(pulse) * 3.5;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.save(); ctx.scale(1, 0.45);
+  ring(0, 0, 13 + Math.sin(pulse)*2, INK, 3.5);
+  ring(0, 0, 13 + Math.sin(pulse)*2, '#63ffb0', 1.8);
+  ctx.restore();
+  ctx.translate(0, -14 + bounce);
+  ink([[0, 10], [-7, -2], [-3, -2], [-3, -10], [3, -10], [3, -2], [7, -2]], '#63ffb0', '#e8fff4');
+  ctx.restore();
+}
+
+function drawCustomCursor(){
+  const m = state.mouseScreen;
+  if(!m.inside) return;
+  ctx.save();
+  ctx.translate(m.x, m.y);
+  const activeCol = state.selectedSpell ? CFG.spells[state.selectedSpell].c1 : '#63ffb0';
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.lineTo(5, 15);
+  ctx.lineTo(9, 23); ctx.lineTo(12, 21.5); ctx.lineTo(8, 13.5); ctx.lineTo(15, 13.5);
+  ctx.closePath();
+  ctx.fillStyle = '#1b1128'; ctx.fill();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.strokeStyle = activeCol; ctx.stroke();
+  disc(3.5, 6.5, 2.2, activeCol);
+  ctx.restore();
+}
+
+function render(time){
+  const wld = state.world;
+  const bgGrad = ctx.createRadialGradient(viewW/2, viewH*0.58, 50, viewW/2, viewH*0.58, Math.max(viewW, viewH)*0.75);
+  bgGrad.addColorStop(0, wld.bg1);
+  bgGrad.addColorStop(1, wld.bg2);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  ctx.save();
+  const sx = state.shake > 0 ? (Math.random()-0.5)*10 : 0;
+  const sy = state.shake > 0 ? (Math.random()-0.5)*10 : 0;
+  // Over-the-shoulder 2.5D camera transform (tilted pitch on ground plane)
+  ctx.translate(viewW/2 + sx, viewH*0.58 + sy);
+  ctx.scale(state.cam.zoom, state.cam.zoom * state.cam.pitch);
+  ctx.translate(-state.cam.x, -state.cam.y);
+
+  const T = CFG.tile;
+  const p = state.cam.pitch;
+  const minTx = Math.max(0, Math.floor((state.cam.x - viewW/2/state.cam.zoom)/T) - 2);
+  const maxTx = Math.min(state.mapW-1, Math.ceil((state.cam.x + viewW/2/state.cam.zoom)/T) + 2);
+  const minTy = Math.max(0, Math.floor((state.cam.y - viewH*0.65/(state.cam.zoom*p))/T) - 2);
+  const maxTy = Math.min(state.mapH-1, Math.ceil((state.cam.y + viewH*0.55/(state.cam.zoom*p))/T) + 2);
+
+  // Layer 1: Background Crystalline Spires
+  for(const cr of state.crystals){
+    if(cr.x < minTx*T || cr.x > maxTx*T || cr.y < minTy*T || cr.y > maxTy*T) continue;
+    ctx.globalAlpha = 0.45 + Math.sin(time/600 + cr.phase)*0.15;
+    ink([[cr.x-10, cr.y+8], [cr.x-4, cr.y-cr.h], [cr.x+3, cr.y+8]], cr.col);
+    ink([[cr.x+1, cr.y+8], [cr.x+7, cr.y-cr.h*0.65], [cr.x+12, cr.y+8]], wld.bg2);
+    ctx.globalAlpha = 1;
+  }
+
+  // Layer 2: World-Themed Dungeon Floors & Elevated 2.5D Walls
+  for(let ty=minTy; ty<=maxTy; ty++){
+    for(let tx=minTx; tx<=maxTx; tx++){
+      const fogVal = state.fog[ty][tx];
+      const tile = state.grid[ty][tx];
+      const px = tx*T, py = ty*T;
+
+      if(tile === 3){
+        box(px, py, T, T, wld.bg1);
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(px, py, T, T);
+      } else if(tile === 1){
+        box(px, py, T, T, ((tx + ty) % 2 === 0) ? wld.floorA : wld.floorB);
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
+        ctx.strokeRect(px+0.5, py+0.5, T-1, T-1);
+        if((tx*7 + ty*13) % 5 === 0){
+          ctx.beginPath(); ctx.moveTo(px+6, py+8); ctx.lineTo(px+16, py+18); ctx.lineTo(px+24, py+14); ctx.stroke();
+        }
+      } else if(tile === 2){
+        // Tall 2.5D perspective wall face
+        box(px, py-8, T, T*0.32+8, wld.bg2);
+        box(px, py+T*0.24, T, T*0.64, wld.wall);
+        box(px, py+T*0.24, T, 3.5, 'rgba(255,255,255,0.22)');
+        box(px, py+T*0.88, T, T*0.12, INK);
+      }
+
+      if(fogVal === 0 && tile !== 0) box(px, py, T, T, 'rgba(6,4,11,0.58)');
+      else if(fogVal === 1 && tile !== 0) box(px, py, T, T, 'rgba(6,4,11,0.24)');
+    }
+  }
+
+  // Layer 3: Flickering Torches
+  for(const tc of state.torches){
+    const fl = Math.sin(time/95 + tc.phase) * 2.2;
+    const glow = ctx.createRadialGradient(tc.x, tc.y-4, 2, tc.x, tc.y-4, 52 + fl*2);
+    glow.addColorStop(0, wld.torch + '55');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(tc.x, tc.y-4, 56, 0, 6.283); ctx.fill();
+
+    box(tc.x-2, tc.y-3, 4, 9, '#5e4636');
+    disc(tc.x, tc.y-6, 3.2 + fl*0.25, wld.torch);
+    disc(tc.x, tc.y-6, 1.5, '#fff');
+  }
+
+  // Helper to counter-stretch upright sprites so characters stand tall in 2.5D perspective
+  const drawUpright = (wx, wy, fn) => {
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.scale(1, 1 / state.cam.pitch);
+    ctx.translate(-wx, -wy);
+    fn();
+    ctx.restore();
+  };
+
+  // Layer 4: Props, Corpses, Boss Door & Exit Portal
+  for(const p of state.props){
+    drawUpright(p.x, p.y, ()=>{
+      if(p.kind === 'grave') ink([[p.x-6,p.y+6],[p.x-6,p.y-5],[p.x,p.y-9],[p.x+6,p.y-5],[p.x+6,p.y+6]], '#5c5366');
+      else if(p.kind === 'bones') limb([[p.x-6,p.y+2],[p.x+6,p.y-2]], 2.2);
+      else if(p.kind === 'pillar') ink([[p.x-7,p.y+7],[p.x-6,p.y-16],[p.x+6,p.y-16],[p.x+7,p.y+7]], wld.wall);
+      else { disc(p.x, p.y-4, 4+Math.sin(time/90+p.phase), wld.torch+'55'); disc(p.x, p.y-4, 2, wld.torch); }
+    });
+  }
+
+  for(const c of state.corpses){
+    box(c.x-6, c.y-2, 12, 3, '#cfc6b4');
+    disc(c.x+6, c.y, 2.5, '#cfc6b4');
+  }
+
+  drawUpright(state.bossDoor.x, state.bossDoor.y, ()=> drawBossDoor(state.bossDoor));
+  if(state.exitPortal) drawExitPortal(state.exitPortal, time);
+
+  if(state.hero.targetMarker){
+    drawUpright(state.hero.targetMarker.x, state.hero.targetMarker.y, ()=> drawArrowMarker(state.hero.targetMarker.x, state.hero.targetMarker.y, state.hero.targetMarker.pulse));
+  }
+  if(state.armyHold) ring(state.armyHold.x, state.armyHold.y, 18, '#ffd059', 2);
+
+  if(state.selectedSpell){
+    const sp = CFG.spells[state.selectedSpell];
+    drawManhwaMagicCircle({ x: state.mouseWorld.x, y: state.mouseWorld.y, r: sp.r, shape: sp.shape, c1: sp.c1, c2: sp.c2, t: 1, rot: time/750 });
+  }
+  for(const c of state.circles) drawManhwaMagicCircle(c);
+  for(const w of state.walls){
+    drawUpright(w.x, w.y, ()=>{
+      for(let i=-2;i<=2;i++) box(w.x+i*7-2, w.y-14, 4.5, 24, '#e8e4d8');
+    });
+  }
+
+  // Depth-sort all standing entities by Y so closer units overlap further units naturally
+  const renderables = [];
+  for(const e of state.enemies) renderables.push({ y: e.y, type:'enemy', obj:e });
+  for(const u of state.army)    renderables.push({ y: u.y, type:'army',  obj:u });
+  renderables.push({ y: state.hero.y, type:'hero', obj:state.hero });
+  renderables.sort((a, b) => a.y - b.y);
+
+  for(const item of renderables){
+    if(item.type === 'enemy'){
+      const e = item.obj;
+      if(e.rallied > 0) ring(e.x, e.y, e.r+6, '#ffd059', 1.6);
+      if(e.curse > 0)   ring(e.x, e.y, e.r+5, '#a855f7', 1.8);
+      if(state.focusTarget === e) ring(e.x, e.y, e.r+8, '#ff4d6d', 2);
+
+      drawUpright(e.x, e.y, ()=>{
+        const y = e.y - Math.abs(Math.sin(e.bob))*2.5;
+        const r = e.r;
+        ctx.save(); ctx.translate(e.x, e.y); ctx.scale(0.75, 0.75); ctx.translate(-e.x, -e.y);
+        if(e.boss){
+          drawManhwaBoss(e, e.x, y, time);
+        } else {
+          gear(e.gearType, e.x, y, r, e.col, time, true);
+          drawCreature(e.shape, e.x, y, r, e.flash > 0 ? '#ffffff' : e.col, time);
+          gear(e.gearType, e.x, y, r, e.col, time, false);
+        }
+        ctx.restore();
+
+        // Commander Banner Crown
+        if(e.role === 'commander'){
+          ink([[e.x-7, y-r-19], [e.x-4, y-r-26], [e.x, y-r-22], [e.x+4, y-r-26], [e.x+7, y-r-19]], '#ffd059');
+        }
+
+        const bw = e.boss ? 48 : 26;
+        box(e.x-bw/2, y-r-14, bw, 3.5, '#000');
+        box(e.x-bw/2, y-r-14, bw*Math.max(0, e.hp/e.maxHp), 3.5, e.boss ? '#ff4d6d' : (e.role==='commander' ? '#ffd059' : '#ff8a5c'));
+      });
+    } else if(item.type === 'army'){
+      const u = item.obj;
+      drawUpright(u.x, u.y, ()=>{
+        const y = u.y - Math.abs(Math.sin(u.bob))*2;
+        ctx.save(); ctx.translate(u.x, u.y); ctx.scale(0.72, 0.72); ctx.translate(-u.x, -u.y);
+        drawUndead(u.shape, u.x, y, 13, time, u.col, u.crown);
+        ctx.restore();
+
+        if(u.swing > 0){
+          ctx.strokeStyle = u.col; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(u.x, u.y, 17, u.swingAng-0.9, u.swingAng+0.9); ctx.stroke();
+        }
+        if(u.hp < u.maxHp){
+          box(u.x-12, y-22, 24, 3, '#000');
+          box(u.x-12, y-22, 24*(u.hp/u.maxHp), 3, '#63ffb0');
+        }
+      });
+    } else {
+      drawUpright(state.hero.x, state.hero.y, ()=> drawNecromancer(state.hero, time));
+    }
+  }
+
+  for(const s of state.shots) disc(s.x, s.y, s.r, s.col);
+  for(const p of state.particles){
+    ctx.globalAlpha = Math.max(0, p.t/p.maxT);
+    disc(p.x, p.y, p.r, p.col);
+    ctx.globalAlpha = 1;
+  }
+  for(const m of state.motes){
+    ctx.globalAlpha = 0.28 + Math.sin(m.ph)*0.12;
+    disc(m.x, m.y, m.r, m.col);
+    ctx.globalAlpha = 1;
+  }
+  for(const f of state.floats){
+    drawUpright(f.x, f.y, ()=>{
+      ctx.globalAlpha = Math.min(1, f.t*1.4);
+      ctx.font = '900 12px system-ui'; ctx.textAlign = 'center';
+      ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.strokeText(f.txt, f.x, f.y);
+      ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  ctx.restore();
+
+  // Over-the-Shoulder Atmospheric Edge Vignette (Focuses vision around your character)
+  const vig = ctx.createRadialGradient(viewW/2, viewH*0.58, viewH*0.24, viewW/2, viewH*0.58, Math.max(viewW, viewH)*0.68);
+  vig.addColorStop(0, 'rgba(6,4,11,0)');
+  vig.addColorStop(1, 'rgba(6,4,11,0.58)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  drawCustomCursor();
+}
+
+/* ============================================================================
+   HUD SYNC & MAIN LOOP
+   ============================================================================ */
+function syncHud(){
+  const h = state.hero;
+  const used = state.army.reduce((n,u)=> n + u.space, 0);
+  $('floorLabel').textContent = `Floor ${state.floor}/100 · ${state.world.name} · Run Souls: ${state.runSouls} · Bank: ${save.bankSouls} · Army: ${used}/${CFG.armyMaxBase}`;
+  $('hpFill').style.width = (h.hp / h.maxHp * 100) + '%';
+  $('hpTxt').textContent = `HP ${Math.ceil(h.hp)} / ${h.maxHp}`;
+  $('enFill').style.width = (state.energy / CFG.energyMax * 100) + '%';
+  $('enTxt').textContent = `Energy ${Math.floor(state.energy)} / ${CFG.energyMax}`;
+
+  for(const [k, def] of Object.entries(CFG.summons)){
+    const el = $('sum_' + k);
+    if(!el) continue;
+    const cd = state.summonCds[k];
+    el.classList.toggle('no', state.runSouls < def.cost || state.energy < def.energy || cd > 0 || used + def.space > CFG.armyMaxBase);
+    el.classList.toggle('cooling', cd > 0);
+    el.querySelector('.cd-sweep').style.setProperty('--deg', Math.round((cd/def.summonCd)*360) + 'deg');
+    el.querySelector('.cd-num').textContent = cd > 0 ? cd.toFixed(1)+'s' : '';
+  }
+
+  for(const [k, sp] of Object.entries(CFG.spells)){
+    const el = $('sp_' + k);
+    const cd = state.spellCds[k];
+    el.classList.toggle('sel', state.selectedSpell === k);
+    el.classList.toggle('cd', cd > 0 || state.energy < sp.cost);
+    el.classList.toggle('cooling', cd > 0);
+    el.querySelector('.cd-sweep').style.setProperty('--deg', Math.round((cd/sp.cd)*360) + 'deg');
+    el.querySelector('.cd-num').textContent = cd > 0 ? cd.toFixed(1)+'s' : '';
+  }
+}
+
+let lastT = 0;
+function loop(t){
+  const dt = Math.min(0.05, (t - lastT)/1000 || 0);
+  lastT = t;
+  update(dt);
+  render(t);
+  syncHud();
+  requestAnimationFrame(loop);
+}
+
+rebuildArmyBar();
+resizeCanvas();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
